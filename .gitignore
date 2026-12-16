@@ -1,0 +1,28 @@
+# Log di volo
+raw_data/**/*.ulg
+raw_data/2026-05-26/
+
+# File di lavoro di MATLAB
+*.mat
+*.asv
+*.mlx.autosave
+slprj/
+
+# File temporanei di LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store

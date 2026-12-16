@@ -1,0 +1,108 @@
+sessione,file,tipo_volo,classe_pct,motore_danneggiato,durata_s,payload,vento_kmh,uso_proposto,nota
+2026-05-26,10_45_41.ulg,n.d.,,,,,n.d.,escludi,cartella da ignorare (indicazione del prof)
+2026-05-26,10_54_52.ulg,n.d.,,,,,n.d.,escludi,cartella da ignorare (indicazione del prof)
+2026-05-26,11_14_44.ulg,n.d.,,,,,n.d.,escludi,cartella da ignorare (indicazione del prof)
+2026-05-27,13_40_57.ulg,volo di prova,,,342,0,n.d.,da_chiarire,riscaldamento; stato pale non indicato
+2026-05-27,13_50_41.ulg,check a terra,,,11,0,n.d.,escludi,check a terra
+2026-05-27,13_50_52.ulg,check a terra,,,11,0,n.d.,escludi,check a terra
+2026-05-27,13_51_13.ulg,hop,,,18,0,n.d.,escludi,hop molto breve
+2026-05-27,13_51_37.ulg,hover,0,,95,0,n.d.,nucleo_hover,default (nessuno scambio)
+2026-05-27,13_56_40.ulg,hover,0,,80,0,n.d.,nucleo_hover,scambio pala 2-4
+2026-05-27,14_00_42.ulg,hover,0,,90,0,n.d.,nucleo_hover,scambio pala 2-5
+2026-05-27,14_05_57.ulg,hover,0,,91,0,n.d.,nucleo_hover,scambio pala 4-5
+2026-05-27,14_09_26.ulg,hover,0,,83,0,n.d.,nucleo_hover,scambio pala 1-3
+2026-05-27,14_12_24.ulg,hover,0,,86,0,n.d.,nucleo_hover,scambio pala 3-6
+2026-05-27,14_15_52.ulg,hover,0,,80,0,n.d.,nucleo_hover,scambio pala 3-6 (ripetizione)
+2026-05-27,15_47_35.ulg,hover,5,M2,88,0,n.d.,nucleo_hover,
+2026-05-27,15_50_20.ulg,hover,5,M4,90,0,n.d.,nucleo_hover,
+2026-05-27,15_54_10.ulg,hover,5,M5,77,0,n.d.,nucleo_hover,
+2026-05-27,16_00_57.ulg,hover,5,M1,79,0,n.d.,nucleo_hover,
+2026-05-27,16_03_10.ulg,hover,5,M3,81,0,n.d.,nucleo_hover,
+2026-05-27,16_05_24.ulg,hover,5,M6,88,0,n.d.,nucleo_hover,
+2026-05-27,16_07_29.ulg,hover,10,M1,82,0,n.d.,nucleo_hover,
+2026-06-04,11_50_58.ulg,check a terra,,,11,0,n.d.,escludi,check dopo accensione
+2026-06-04,11_51_42.ulg,check a terra,,,11,0,n.d.,escludi,test motori al minimo
+2026-06-04,11_52_13.ulg,hover,0,,146,0,n.d.,nucleo_hover,baseline
+2026-06-04,11_54_05.ulg,hover,0,,69,0,n.d.,nucleo_hover,baseline
+2026-06-04,12_21_42.ulg,hover,10,M3,83,0,n.d.,nucleo_hover,
+2026-06-04,12_28_29.ulg,hover,10,M6,104,0,n.d.,nucleo_hover,
+2026-06-04,12_39_37.ulg,hover,10,M2,84,0,n.d.,nucleo_hover,
+2026-06-04,12_43_47.ulg,hover,10,M4,82,0,n.d.,nucleo_hover,
+2026-06-04,12_46_09.ulg,hover,10,M5,99,0,n.d.,nucleo_hover,
+2026-06-04,12_58_57.ulg,traiettoria (hop in position),0,,15,0,n.d.,escludi,troppo breve
+2026-06-04,12_59_16.ulg,traiettoria (hop in position),0,,10,0,n.d.,escludi,troppo breve
+2026-06-04,13_13_29.ulg,check a terra,,,11,0,n.d.,escludi,decollo non avvenuto
+2026-06-04,13_14_52.ulg,traiettoria (hop in position),0,,14,0,n.d.,escludi,troppo breve
+2026-06-04,13_15_11.ulg,traiettoria (volo lungo in position),0,,398,0,n.d.,traiettoria,
+2026-06-04,13_34_40.ulg,traiettoria (missione automatica),0,,182,0,n.d.,traiettoria,
+2026-06-04,14_06_22.ulg,traiettoria (quadrato),0,,21,0,n.d.,escludi,troppo breve
+2026-06-04,14_07_19.ulg,traiettoria (quadrato),0,,76,0,n.d.,traiettoria,atterraggio anticipato (perdita fix RTK)
+2026-06-04,14_13_15.ulg,traiettoria (quadrato),0,,124,0,n.d.,traiettoria,
+2026-06-04,14_30_03.ulg,traiettoria (quadrato + rientro),0,,110,0,n.d.,traiettoria,
+2026-06-04,14_38_41.ulg,check a terra,,,11,0,n.d.,escludi,decollo abortito
+2026-06-04,14_39_06.ulg,traiettoria (quadrato + rientro),0,,113,0,n.d.,traiettoria,
+2026-06-04,14_42_14.ulg,traiettoria (quadrato),0,,96,0,n.d.,traiettoria,atterraggio anticipato (perdita fix RTK)
+2026-06-04,14_47_52.ulg,traiettoria (missione/quadrato),0,,49,0,n.d.,traiettoria,
+2026-06-04,14_48_51.ulg,traiettoria (hop breve),0,,30,0,n.d.,escludi,troppo breve
+2026-06-04,14_58_44.ulg,traiettoria (missione automatica),0,,118,0,n.d.,traiettoria,
+2026-06-04,15_01_55.ulg,traiettoria (missione automatica),0,,124,0,n.d.,traiettoria,
+2026-06-04,15_08_55.ulg,traiettoria (missione automatica),0,,105,0,n.d.,traiettoria,
+2026-06-05,12_57_40.ulg,pre-sessione (riscaldamento),,,47.6,0,18-25,da_chiarire,stato pale non indicato
+2026-06-05,12_59_25.ulg,pre-sessione (test quadrato),,,138.7,0,18-25,da_chiarire,stato pale non indicato
+2026-06-05,13_06_51.ulg,pre-sessione (test quadrato),,,182.0,0,18-25,da_chiarire,stato pale non indicato
+2026-06-05,13_21_21.ulg,hover + quadrato,0,,146.9,0,18-25,traiettoria,"Volo 1, D.1, unica baseline della sessione"
+2026-06-05,13_25_30.ulg,hover + quadrato,5,M1,145.7,0,18-25,traiettoria,"Volo 2, D.3"
+2026-06-05,13_32_04.ulg,arming abortito,,,11.0,0,18-25,escludi,arming abortito
+2026-06-05,13_32_25.ulg,hover + quadrato,5,M1,149.8,0,18-25,traiettoria,"Volo 3, D.4"
+2026-06-05,13_37_21.ulg,hover + quadrato,5,M3,151.9,0,18-25,traiettoria,"Volo 4, D.7"
+2026-06-05,13_40_36.ulg,hover + quadrato,5,M3,147.5,0,18-25,traiettoria,"Volo 5, D.8"
+2026-06-05,13_45_18.ulg,hover + quadrato,5,M6,152.4,0,18-25,traiettoria,"Volo 6, D.13"
+2026-06-05,13_48_10.ulg,arming abortito,,,10.4,0,18-25,escludi,arming abortito
+2026-06-05,13_48_31.ulg,hover + quadrato,5,M6,99.8,0,18-25,traiettoria,"Volo 7, extra; annullato per batteria scarica, atterraggio manuale"
+2026-06-05,13_53_23.ulg,hop,5,M6,58.6,0,18-25,traiettoria,extra; hop non in elenco
+2026-06-05,13_54_31.ulg,hover + quadrato,5,M6,197.1,0,18-25,traiettoria,"Volo 8, extra; manuale al bordo geofence"
+2026-06-05,13_58_49.ulg,hop,5,M6,78.3,0,18-25,traiettoria,extra; hop non in elenco
+2026-06-05,14_00_18.ulg,arming abortito,,,7.5,0,18-25,escludi,arming abortito
+2026-06-05,14_00_57.ulg,hover + quadrato,5,M6,67.2,0,18-25,traiettoria,"Volo 9, extra; ripreso dal 3 checkpoint"
+2026-06-05,14_04_42.ulg,arming abortito,,,11.0,0,18-25,escludi,arming abortito
+2026-06-05,14_05_24.ulg,hover + quadrato,5,M6,142.7,0,18-25,traiettoria,"Volo 10, D.14, volo pulito di riferimento"
+2026-06-05,14_08_33.ulg,hover + quadrato,5,M2,142.0,0,18-25,traiettoria,"Volo 11, D.5"
+2026-06-05,14_11_02.ulg,hover + quadrato,5,M2,148.5,0,18-25,traiettoria,"Volo 12, D.6"
+2026-06-05,14_15_51.ulg,arming abortito,,,12.9,0,18-25,escludi,arming abortito
+2026-06-05,14_16_12.ulg,volo,5,M4,94.3,0,18-25,traiettoria,extra; volo non in elenco
+2026-06-05,14_16_38.ulg,arming abortito,,,14.6,0,18-25,escludi,arming abortito
+2026-06-05,14_17_24.ulg,hover + quadrato,5,M4,87.4,0,18-25,traiettoria,"Volo 13, D.9, batteria scarica"
+2026-06-05,14_20_13.ulg,volo manuale breve,5,M4,14.1,0,18-25,escludi,"Volo 14, troppo breve e basso"
+2026-06-05,14_20_32.ulg,hop,5,M4,8.4,0,18-25,escludi,"parte di Volo 14, troppo breve"
+2026-06-05,14_36_39.ulg,arming abortito,,,11.0,0,18-25,escludi,arming abortito
+2026-06-05,14_36_57.ulg,hover + quadrato,5,M4,73.6,0,18-25,traiettoria,"Volo 16, extra; atterraggio manuale per batteria scarica"
+2026-06-05,15_09_44.ulg,hover + quadrato,5,M4,101.8,0,18-25,traiettoria,"Volo 17, extra; batteria scarica"
+2026-06-05,15_12_45.ulg,arming abortito,,,13.1,0,18-25,escludi,arming abortito
+2026-06-05,15_13_10.ulg,hover + quadrato,5,M4,57.2,0,18-25,traiettoria,"Volo 18, extra; batteria scarica"
+2026-06-12,13_16_19.ulg,hover breve di prova,,,73,0,15-25,da_chiarire,verifica iniziale; stato pale non indicato
+2026-06-12,13_17_58.ulg,check a terra,,,32,0,15-25,escludi,check a terra
+2026-06-12,13_20_00.ulg,hover,5,M4,147,0,15-25,nucleo_hover,Volo 1
+2026-06-12,13_27_32.ulg,check a terra,,,12,0,15-25,escludi,check a terra
+2026-06-12,13_27_52.ulg,hover,10,M1,146,0,15-25,nucleo_hover,Volo 2
+2026-06-12,13_33_16.ulg,hover,10,M1,148,0,15-25,nucleo_hover,"Volo 3, batteria nuova"
+2026-06-12,13_37_29.ulg,hover,10,M3,145,0,15-25,nucleo_hover,Volo 4
+2026-06-12,13_40_32.ulg,hover,10,M3,144,0,15-25,nucleo_hover,Volo 5
+2026-06-12,13_44_15.ulg,hover,10,M6,142,0,15-25,nucleo_hover,Volo 6
+2026-06-12,13_47_50.ulg,hover,10,M6,142,0,15-25,nucleo_hover,Volo 7
+2026-06-12,13_52_09.ulg,hover,10,M2,152,0,15-25,nucleo_hover,"Volo 8, falso positivo motor failure"
+2026-06-12,13_55_15.ulg,hover,10,M2,87,0,15-25,nucleo_hover,"Volo 10, batteria scarica, atterraggio di emergenza"
+2026-06-12,13_59_33.ulg,check a terra,,,12,0,15-25,escludi,check dopo cambio batteria
+2026-06-12,13_59_52.ulg,hover,10,M2,148,0,15-25,nucleo_hover,"Volo 11, batteria nuova"
+2026-06-12,14_03_52.ulg,hover (non decollato),10,M5,77,0,15-25,escludi,"Volo 12, non si e' alzato (magnetometro)"
+2026-06-12,14_06_38.ulg,hover,10,M5,149,0,15-25,nucleo_hover,Volo 13
+2026-06-12,14_09_45.ulg,hover,10,M5,157,0,15-25,nucleo_hover,Volo 14
+2026-06-12,14_15_24.ulg,hover,10,M4,153,0,15-25,nucleo_hover,Volo 15
+2026-06-12,14_18_32.ulg,hover,10,M4,150,0,15-25,nucleo_hover,Volo 16
+2026-06-12,14_44_38.ulg,hover con payload,0,,135,1,15-25,hover_payload,Volo 17
+2026-06-12,14_47_04.ulg,arm/disarm erroneo,,,,0,15-25,escludi,da scartare (README)
+2026-06-12,14_47_16.ulg,arm/disarm erroneo,,,,0,15-25,escludi,da scartare (README)
+2026-06-12,14_47_21.ulg,arm/disarm erroneo,,,,0,15-25,escludi,da scartare (README)
+2026-06-12,14_50_12.ulg,hover con payload,0,,149,1,15-25,hover_payload,"Volo 18, batteria scarica a fine volo"
+2026-06-12,15_29_08.ulg,hover con payload,10,M2,145,1,15-25,hover_payload,Volo 19
+2026-06-12,15_31_52.ulg,hover con payload,10,M2,149,1,15-25,hover_payload,Volo 20
+2026-06-12,15_35_21.ulg,hover con payload,5,M2,146,1,15-25,hover_payload,"Volo 21, atterraggio autonomo batteria scarica"

@@ -11,7 +11,8 @@
 %   6. frequenze di registrazione nelle diverse sessioni;
 %   7. indicatori di sintesi.
 %
-% Uso: dalla cartella MP-Progetto, run('src/analisi_dataset.m').
+% Uso: dalla cartella del progetto (uav-propeller-fault-detection),
+%      run('src/analisi_dataset.m').
 % Ingressi: raw_data/registro_voli.csv e raw_data/<sessione>/<volo>.ulg.
 % Uscite:   results/analisi_dataset/: tabelle CSV numerate per sezione, figure PNG
 %           e 0_dizionario_colonne.csv, che descrive le colonne delle tabelle.
@@ -25,7 +26,7 @@ clear; clc; close all;
 
 percorso = mfilename('fullpath');
 if isempty(percorso)
-    cfg.root = pwd;                       % esecuzione per sezioni: cartella corrente = MP-Progetto
+    cfg.root = pwd;                       % esecuzione per sezioni: cartella corrente = cartella del progetto
 else
     cfg.root = fileparts(fileparts(percorso));
 end
@@ -42,7 +43,7 @@ cfg.nPSD       = 2^14;      % campioni per segmento della PSD dei FIFO (circa 2 
 cfg.bandaPicco = [60 160];  % Hz, banda in cui cercare la vibrazione dei rotori (1x)
 cfg.semiBanda  = 0.10;      % semibanda relativa attorno a 1x e 2x per l'energia delle armoniche
 cfg.bandaLarga = [60 350];  % Hz, banda in cui si guarda se il picco più alto è alla 1x o alla 2x
-cfg.versioneMisure = 2;     % da aumentare quando cambia analizzaVolo: la cache vecchia non vale più
+cfg.versioneMisure = 3;     % da aumentare quando cambia analizzaVolo: la cache vecchia non vale più
 cfg.ricalcola  = false;
 
 if ~isfolder(cfg.risultati), mkdir(cfg.risultati); end
@@ -109,10 +110,10 @@ salvaFigura(fig, cfg, '1_voli_per_sessione');
 % si misurano: base dei tempi dei FIFO, IMU da cui provengono, scala
 % dell'accelerometro, giri dei motori, frequenza dominante delle vibrazioni (sul
 % giroscopio grezzo e sulla velocità angolare elaborata da PX4), frequenze di
-% registrazione dei topic principali. I dettagli sono nelle funzioni locali in
-% fondo al file. Leggere un log richiede qualche secondo, quindi le misure si
-% salvano in cache; l'energia alla prima e alla seconda armonica si calcola poi
-% dagli spettri salvati, senza rileggere i log.
+% registrazione dei topic principali e parametri di logging e filtri. I dettagli
+% sono nelle funzioni locali in fondo al file. Le misure si salvano in cache;
+% l'energia alla prima e alla seconda armonica si calcola poi dagli spettri
+% salvati, senza rileggere i log.
 
 fprintf('\n=== 2. Misure su ogni volo ===\n');
 chiavi = hov.sessione + "/" + hov.file;
@@ -158,7 +159,7 @@ voli.f_rif(dan) = rpm(sub2ind(size(rpm), dan, hov.motore(dan))) / 60;
 voli.rapporto_picco_rif = voli.fPicco ./ voli.f_rif;
 
 % Il giroscopio dei FIFO è quello che PX4 usa per il controllo?
-% 1 = sì, 0 = no, NaN = sensor_selection non registrato
+% 1 = sì, 0 = no, NaN = IMU usata da PX4 non registrata
 voli.gyroFifoSelezionato = double(voli.idGyroFifo == voli.idGyroSelezionato);
 voli.gyroFifoSelezionato(isnan(voli.idGyroFifo) | isnan(voli.idGyroSelezionato)) = NaN;
 
@@ -199,6 +200,10 @@ dizionario = {
     'rpm_1 ... rpm_6',      'RPM',      'giri mediani dei motori M1-M6 nella finestra, come registrati dagli ESC'
     'passoRpm',             'RPM',      'passo con cui variano gli RPM registrati'
     'poliParametro',        '-',        'parametri del log sul numero di poli dei motori, se presenti'
+    'parGyroCutoff',        'Hz',       'parametro IMU_GYRO_CUTOFF: taglio del filtro passa basso del giroscopio elaborato da PX4'
+    'parAccCutoff',         'Hz',       'parametro IMU_ACCEL_CUTOFF: taglio del filtro passa basso dell''accelerometro elaborato da PX4'
+    'parGyroRateMax',       'Hz',       'parametro IMU_GYRO_RATEMAX: frequenza massima del giroscopio elaborato da PX4'
+    'parSdlogProfile',      '-',        'parametro SDLOG_PROFILE: insieme di topic registrati (bit 8 e 9 = FIFO grezzi)'
     'campMinGyro',          'campioni', 'campioni per pacchetto FIFO del giroscopio, minimo'
     'campMaxGyro',          'campioni', 'campioni per pacchetto FIFO del giroscopio, massimo'
     'intervalloGyro',       'us',       'intervallo medio tra pacchetti del giroscopio, buchi esclusi'
@@ -218,30 +223,30 @@ dizionario = {
     'devGyroFifo',          '-',        'lo stesso device_id decodificato: tipo di bus, bus, indirizzo, tipo di dispositivo'
     'idAccFifo',            '-',        'device_id dell''accelerometro dei FIFO (sensor_accel_fifo #0)'
     'devAccFifo',           '-',        'lo stesso device_id decodificato'
-    'idGyroSelezionato',    '-',        'device_id del giroscopio selezionato da PX4 (sensor_selection), da cui deriva vehicle_angular_velocity'
+    'idGyroSelezionato',    '-',        'device_id del giroscopio usato da PX4 nell''hover (sensors_status_imu), da cui deriva vehicle_angular_velocity'
     'devGyroSelezionato',   '-',        'lo stesso device_id decodificato'
-    'idAccSelezionato',     '-',        'device_id dell''accelerometro selezionato da PX4 (sensor_selection)'
+    'idAccSelezionato',     '-',        'device_id dell''accelerometro usato da PX4 nell''hover (sensors_status_imu)'
     'istanzaImuGyro',       '-',        'istanza di vehicle_imu_status con lo stesso giroscopio dei FIFO'
     'rawRateGyroPx4Fifo',   'Hz',       'gyro_raw_rate_hz di quella istanza, mediana nell''hover'
     'istanzaImuAcc',        '-',        'istanza di vehicle_imu_status con lo stesso accelerometro dei FIFO'
     'rawRateAccPx4Fifo',    'Hz',       'accel_raw_rate_hz di quella istanza, mediana nell''hover'
-    'fsCombined',           'Hz',       'frequenza di registrazione di sensor_combined'
-    'fsAttitude',           'Hz',       'frequenza di registrazione di vehicle_attitude'
-    'fsEsc',                'Hz',       'frequenza di registrazione di esc_status'
-    'fsAttuatori',          'Hz',       'frequenza di registrazione di actuator_motors'
+    'fsCombined',           'Hz',       'frequenza di registrazione di sensor_combined nell''hover: messaggi / durata'
+    'fsAttitude',           'Hz',       'frequenza di registrazione di vehicle_attitude nell''hover: messaggi / durata'
+    'fsEsc',                'Hz',       'frequenza di registrazione di esc_status nell''hover: messaggi / durata'
+    'fsAttuatori',          'Hz',       'frequenza di registrazione di actuator_motors nell''hover: messaggi / durata'
     'fPicco',               'Hz',       sprintf('picco del giroscopio FIFO tra %d e %d Hz (1x), con la frequenza dai pacchetti', cfg.bandaPicco)
     'fPiccoDichiarata',     'Hz',       'lo stesso picco, calcolato con la frequenza dichiarata'
     'fPiccoFiltrato',       'Hz',       sprintf('picco di vehicle_angular_velocity (tempi del controllore) tra %d e %d Hz', cfg.bandaPicco)
     'f_rif',                'Hz',       'RPM/60 di riferimento: media dei sei motori (sani) o motore danneggiato'
     'rapporto_picco_rif',   '-',        'fPicco / f_rif'
-    'gyroFifoSelezionato',  '-',        '1 se il giroscopio dei FIFO è quello selezionato da PX4, 0 se no, vuoto se sensor_selection manca'
+    'gyroFifoSelezionato',  '-',        '1 se il giroscopio dei FIFO è quello usato da PX4, 0 se no, vuoto se l''IMU usata non è registrata'
     'energia1x',            '(rad/s)^2', ['integrale della PSD del giroscopio FIFO tra ' testo1x ' volte fPicco']
     'energia2x',            '(rad/s)^2', ['integrale della PSD del giroscopio FIFO tra ' testo2x ' volte fPicco']
     'fPicco2x',             'Hz',       'massimo della PSD nella banda della 2x'
     'fPiccoLargo',          'Hz',       sprintf('massimo della PSD tra %d e %d Hz', cfg.bandaLarga)
     'rapporto2x1x_dB',      'dB',       '10 log10(energia2x / energia1x)'
-    'GroupCount',           'voli',     'nelle tabelle per gruppo (5_armoniche, 6_frequenze): voli nel gruppo'
-    'median_<colonna>',     'come <colonna>', 'nelle tabelle per gruppo: mediana nel gruppo della colonna omonima di questa tabella'
+    'GroupCount',           'voli',     'nelle tabelle per gruppo (5_armoniche, 6_frequenze, 6_parametri): voli nel gruppo'
+    'min_, median_, max_<colonna>', 'come <colonna>', 'nelle tabelle per gruppo: minimo, mediana e massimo nel gruppo della colonna omonima di questa tabella'
     };
 writetable(cell2table(dizionario, 'VariableNames', {'colonna', 'unita', 'descrizione'}), ...
     fullfile(cfg.risultati, '0_dizionario_colonne.csv'));
@@ -275,13 +280,19 @@ rA = w.fPiccoDichiarata ./ w.fPiccoFiltrato;
 fprintf('Picco FIFO / picco di vehicle_angular_velocity:\n');
 fprintf('   con la frequenza dai pacchetti: mediana %.3f (da %.3f a %.3f)\n', median(rB, 'omitnan'), min(rB), max(rB));
 fprintf('   con la frequenza dichiarata:    mediana %.3f (da %.3f a %.3f)\n', median(rA, 'omitnan'), min(rA), max(rA));
+entro1 = abs(rB - 1) <= 0.01;
+piuVicina = abs(rB - 1) < abs(rA - 1);
+fprintf('   voli con i due picchi entro l''1%%, con la frequenza dai pacchetti: %d su %d\n', nnz(entro1), height(w));
+fprintf('   voli in cui la frequenza dai pacchetti avvicina i picchi più di quella dichiarata: %d su %d\n', nnz(piuVicina), height(w));
+fprintf('   voli oltre l''1%% (il massimo di vehicle_angular_velocity cade su un''altra riga dello spettro):\n');
+disp(w(~entro1, {'sessione', 'file', 'fPicco', 'fPiccoFiltrato'}));
 fprintf('Frequenze stimate da PX4 (vehicle_imu_status, istanza 0): giroscopio %.0f Hz, accelerometro %.0f Hz\n', ...
     median(w.rawRateGyroPx4, 'omitnan'), median(w.rawRateAccPx4, 'omitnan'));
 
 % Da quale IMU vengono i FIFO. Il Pixhawk 6X ha tre IMU e PX4 identifica ogni
 % sensore con un device_id (tipo di bus, bus, indirizzo, tipo di dispositivo;
 % documentazione PX4, "Driver Development"). Si confronta il device_id dei FIFO
-% con quello del giroscopio selezionato da PX4 (sensor_selection), da cui deriva
+% con quello del giroscopio usato da PX4 (sensors_status_imu), da cui deriva
 % vehicle_angular_velocity, e con le tre istanze di vehicle_imu_status. Le
 % frequenze delle vibrazioni dei rotori sono le stesse per tutte le IMU della
 % scheda, quindi il confronto dei picchi qui sopra vale comunque; le ampiezze
@@ -289,8 +300,9 @@ fprintf('Frequenze stimate da PX4 (vehicle_imu_status, istanza 0): giroscopio %.
 fprintf('\nIMU dei FIFO e IMU usata da PX4:\n');
 fprintf('   giroscopio dei FIFO:           %s\n', strjoin(unique(w.devGyroFifo)', " | "));
 fprintf('   accelerometro dei FIFO:        %s\n', strjoin(unique(w.devAccFifo)', " | "));
-fprintf('   giroscopio selezionato da PX4: %s\n', strjoin(unique(w.devGyroSelezionato)', " | "));
-fprintf('   giroscopio dei FIFO = giroscopio selezionato: %d voli su %d (sensor_selection assente in %d)\n', ...
+fprintf('   giroscopio usato da PX4, voli per IMU:\n');
+disp(groupcounts(w, 'devGyroSelezionato'));
+fprintf('   giroscopio dei FIFO = giroscopio usato da PX4: %d voli su %d (IMU usata non registrata in %d)\n', ...
     nnz(w.gyroFifoSelezionato == 1), height(w), nnz(isnan(w.gyroFifoSelezionato)));
 fprintf('   istanza di vehicle_imu_status con il giroscopio dei FIFO: %s; con l''accelerometro dei FIFO: %s\n', ...
     strjoin(string(unique(rmmissing(w.istanzaImuGyro)))', ", "), ...
@@ -362,7 +374,8 @@ for e = 1:size(cfg.esempi, 1)
     yl = ylim;
     patch([min(fMot) max(fMot) max(fMot) min(fMot)], [yl(1) yl(1) yl(2) yl(2)], [0.5 0.5 0.5], ...
         'FaceAlpha', 0.15, 'EdgeColor', 'none', 'DisplayName', 'RPM/60 registrati dagli ESC (6 motori)');
-    xline(2 * V(i).fPicco, ':', '2 \times picco', 'LineWidth', 1, 'HandleVisibility', 'off');
+    xline(2 * V(i).fPicco, ':', '2 \times picco', 'LineWidth', 1, 'HandleVisibility', 'off', ...
+        'LabelVerticalAlignment', 'bottom');
     ylim(yl); xlim([0 400]);
     xlabel('frequenza [Hz]'); ylabel('PSD [(rad/s)^2/Hz]');
     legend('Location', 'northeast');
@@ -492,10 +505,14 @@ fprintf('   picco più alto tra %g e %g Hz: alla 1x in %d voli, alla 2x in %d, a
     cfg.bandaLarga, nnz(alla1x), nnz(alla2x), nnz(~alla1x & ~alla2x));
 fprintf('   energia 2x / energia 1x, mediana: pale sane %.1f dB, pala danneggiata %.1f dB\n', ...
     median(r21(cl2 == 0)), median(r21(cl2 > 0)));
+rho2 = corr(f1, f2);
+vicini2x = abs(f2 ./ f1 / 2 - 1) <= 0.01;
+fprintf('   correlazione tra picco 1x e picco nella banda della 2x: %.2f\n', rho2);
+fprintf('   picco della banda 2x entro l''1%% dal doppio del picco 1x: %d voli su %d\n', nnz(vicini2x), numel(f1));
 tabArm = table(se2, cl2, voli.energia1x(sel2), voli.energia2x(sel2), r21, ...
     'VariableNames', {'sessione', 'classe_pct', 'energia1x', 'energia2x', 'rapporto2x1x_dB'});
-arm = groupsummary(tabArm, {'sessione', 'classe_pct'}, 'median', {'energia1x', 'energia2x', 'rapporto2x1x_dB'});
-fprintf('Mediane per sessione e classe (stessa classe in sessioni diverse = effetto della sessione):\n');
+arm = groupsummary(tabArm, {'sessione', 'classe_pct'}, {'min', 'median', 'max'}, {'energia1x', 'energia2x', 'rapporto2x1x_dB'});
+fprintf('Minimo, mediana e massimo per sessione e classe (stessa classe in sessioni diverse = effetto della sessione):\n');
 disp(arm);
 writetable(arm, fullfile(cfg.risultati, '5_armoniche_per_sessione.csv'));
 
@@ -532,13 +549,24 @@ salvaFigura(fig, cfg, '5_seconda_armonica');
 
 %% 6. Frequenze di registrazione nelle diverse sessioni
 % Se la frequenza con cui un topic è registrato cambia da una sessione all'altra,
-% ogni feature che ne dipende porta con sé l'impronta della sessione.
+% ogni feature che ne dipende porta con sé l'impronta della sessione. Le
+% frequenze sono misurate nell'hover come messaggi registrati / durata.
 
 fprintf('\n=== 6. Frequenze di registrazione per sessione ===\n');
 freq = groupsummary(voli(ok, :), 'sessione', 'median', ...
     {'fsCombined', 'fsAttitude', 'fsAttuatori', 'fsEsc', 'fsPacchetti'});
 disp(freq);
 writetable(freq, fullfile(cfg.risultati, '6_frequenze_per_sessione.csv'));
+
+% Configurazione del logging e dei filtri: deve essere la stessa in tutti i voli,
+% altrimenti diventa anch'essa un'impronta della sessione
+nomiPar = {'parGyroCutoff', 'parAccCutoff', 'parGyroRateMax', 'parSdlogProfile'};
+parSess = groupsummary(voli(ok, :), 'sessione', {'min', 'max'}, nomiPar);
+fprintf('Parametri di logging e filtri, minimo e massimo per sessione:\n');
+disp(parSess);
+writetable(parSess, fullfile(cfg.risultati, '6_parametri_per_sessione.csv'));
+parCostanti = all(cellfun(@(c) numel(unique(rmmissing(w.(c)))) == 1, nomiPar));
+fprintf('Parametri uguali in tutti i voli: %s\n', string(parCostanti));
 
 fig = nuovaFigura(800, 420);
 bar(categorical(freq.sessione), [freq.median_fsCombined freq.median_fsAttitude freq.median_fsEsc]);
@@ -577,7 +605,10 @@ ind = {
     'base_tempi',    'fs_px4_acc',                    median(w.rawRateAccPx4, 'omitnan'),  'Hz', 'accel_raw_rate_hz dell''istanza 0 di vehicle_imu_status, mediana'
     'base_tempi',    'fs_px4_gyro_stessa_imu',        median(w.rawRateGyroPx4Fifo, 'omitnan'), 'Hz', 'gyro_raw_rate_hz dell''istanza di vehicle_imu_status con il giroscopio dei FIFO, mediana'
     'base_tempi',    'fs_px4_acc_stessa_imu',         median(w.rawRateAccPx4Fifo, 'omitnan'),  'Hz', 'accel_raw_rate_hz dell''istanza di vehicle_imu_status con l''accelerometro dei FIFO, mediana'
-    'imu',           'voli_gyro_fifo_selezionato',    nnz(w.gyroFifoSelezionato == 1), 'voli', 'voli in cui il giroscopio dei FIFO è quello selezionato da PX4 (sensor_selection)'
+    'base_tempi',    'voli_picchi_entro_1pct',        nnz(entro1),        'voli', 'voli con picco FIFO (frequenza dai pacchetti) entro l''1% dal picco di vehicle_angular_velocity'
+    'base_tempi',    'voli_pacchetti_piu_vicina',     nnz(piuVicina),     'voli', 'voli in cui la frequenza dai pacchetti avvicina i due picchi più di quella dichiarata'
+    'imu',           'voli_gyro_fifo_selezionato',    nnz(w.gyroFifoSelezionato == 1), 'voli', 'voli in cui il giroscopio dei FIFO è quello usato da PX4 (sensors_status_imu)'
+    'imu',           'voli_imu_px4_non_registrata',   nnz(isnan(w.gyroFifoSelezionato)), 'voli', 'voli in cui l''IMU usata da PX4 non è registrata'
     'imu',           'istanza_imu_status_gyro_fifo',  mode(w.istanzaImuGyro), '-',  'istanza di vehicle_imu_status con il giroscopio dei FIFO (la più frequente)'
     'scala_acc',     'quota_scala_ampia',             100 * median(w.quotaScalaGrossa, 'omitnan'), '%', 'pacchetti dell''accelerometro con fondo scala ampio durante l''hover, mediana'
     'rotori',        'rapporto_picco_rpm',            kTutti,             '-',    'pendenza della retta per l''origine picco = k * RPM/60, tutti i voli'
@@ -588,6 +619,8 @@ ind = {
     'rotori',        'coppie_polari_px4',             coppieImpostate,    '-',    'coppie polari usate da PX4, se gli eRPM arrivano in unità da 100 (ipotesi)'
     'rotori',        'coppie_polari_compatibili',     coppieImpostate / kTutti, '-', 'coppie polari che porterebbero il rapporto picco/RPM a 1'
     'rotori',        'rapporto_picco2x_picco1x',      median(f2 ./ f1),   '-',    'picco nella banda della 2x / picco 1x, mediana sui voli'
+    'rotori',        'correlazione_picco1x_picco2x',  rho2,               '-',    'correlazione di Pearson tra picco 1x e picco nella banda della 2x'
+    'rotori',        'voli_picco2x_entro_1pct',       nnz(vicini2x),      'voli', 'voli con il picco della banda 2x entro l''1% dal doppio del picco 1x'
     'rotori',        'voli_picco_dominante_1x',       nnz(alla1x),        'voli', sprintf('voli in cui il picco più alto tra %d e %d Hz è alla 1x', cfg.bandaLarga)
     'rotori',        'voli_picco_dominante_2x',       nnz(alla2x),        'voli', sprintf('voli in cui il picco più alto tra %d e %d Hz è alla 2x', cfg.bandaLarga)
     'rotori',        'rapporto_2x_1x_sani',           median(r21(cl2 == 0)), 'dB', 'energia 2x / energia 1x, mediana sui voli sani'
@@ -598,6 +631,7 @@ ind = {
     'registrazione', 'fs_vehicle_attitude_max',       max(freq.median_fsAttitude), 'Hz', 'frequenza mediana di vehicle_attitude, sessione più veloce'
     'registrazione', 'fs_esc_min',                    min(freq.median_fsEsc),      'Hz', 'frequenza mediana di esc_status, sessione più lenta'
     'registrazione', 'fs_esc_max',                    max(freq.median_fsEsc),      'Hz', 'frequenza mediana di esc_status, sessione più veloce'
+    'configurazione', 'parametri_costanti',           double(parCostanti),         '-',  '1 se IMU_GYRO_CUTOFF, IMU_ACCEL_CUTOFF, IMU_GYRO_RATEMAX e SDLOG_PROFILE sono uguali in tutti i voli'
     };
 ind = cell2table(ind, 'VariableNames', {'sezione', 'indicatore', 'valore', 'unita', 'descrizione'});
 disp(ind(:, 1:4));
@@ -610,6 +644,7 @@ function s = voloVuoto()
 % Struttura delle misure di un volo, con tutti i campi a valore mancante
 s = struct('errore', "", 'durataLog', NaN, 'nInterruzioni', NaN, 'durataInterruzioni', NaN, ...
     'inizioHover', NaN, 'fineHover', NaN, 'rpm', NaN(1, 6), 'passoRpm', NaN, 'poliParametro', "", ...
+    'parGyroCutoff', NaN, 'parAccCutoff', NaN, 'parGyroRateMax', NaN, 'parSdlogProfile', NaN, ...
     'campMinGyro', NaN, 'campMaxGyro', NaN, 'intervalloGyro', NaN, 'fsDichiarata', NaN, ...
     'fsPacchetti', NaN, 'buchiGyro', NaN, 'pacchettiGyro', NaN, ...
     'campMinAcc', NaN, 'campMaxAcc', NaN, 'fsPacchettiAcc', NaN, 'buchiAcc', NaN, 'pacchettiAcc', NaN, ...
@@ -635,7 +670,7 @@ end
 
 richiesti = ["sensor_gyro_fifo" "sensor_accel_fifo" "esc_status" "vehicle_imu_status" ...
              "vehicle_angular_velocity" "sensor_combined" "vehicle_attitude" "actuator_motors" ...
-             "sensor_selection"];
+             "sensors_status_imu" "sensor_selection"];
 try
     richiesti = richiesti(ismember(richiesti, string(u.AvailableTopics.TopicNames)));
 catch
@@ -646,6 +681,10 @@ par = readParameters(u);
 nomiPar = string(par{:, 1});
 selPol = (startsWith(nomiPar, "DSHOT") | startsWith(nomiPar, "MOT")) & contains(nomiPar, "POL");
 s.poliParametro = strjoin((nomiPar(selPol) + "=" + string(par{selPol, 2}))', " ");
+s.parGyroCutoff   = valoreParametro(par, nomiPar, "IMU_GYRO_CUTOFF");
+s.parAccCutoff    = valoreParametro(par, nomiPar, "IMU_ACCEL_CUTOFF");
+s.parGyroRateMax  = valoreParametro(par, nomiPar, "IMU_GYRO_RATEMAX");
+s.parSdlogProfile = valoreParametro(par, nomiPar, "SDLOG_PROFILE");
 
 % Tratto di hover e giri dei motori
 esc = prendi(dati, "esc_status");
@@ -686,14 +725,23 @@ s.idGyroFifo  = mode(double(gyr.device_id));
 s.idAccFifo   = mode(double(acc.device_id));
 s.devGyroFifo = decodificaDeviceId(s.idGyroFifo);
 s.devAccFifo  = decodificaDeviceId(s.idAccFifo);
-ss = prendi(dati, "sensor_selection");
-if ~isempty(ss)
+% IMU usata da PX4: sensors_status_imu (5 Hz) indica il giroscopio e
+% l'accelerometro primari; si prende il valore più frequente nell'hover.
+% sensor_selection, registrato solo in alcuni log, resta come riserva.
+ssi = prendi(dati, "sensors_status_imu");
+ss  = prendi(dati, "sensor_selection");
+if ~isempty(ssi)
+    tsi = seconds(ssi.Properties.RowTimes);
+    inW = tsi >= w0 & tsi <= w1;
+    s.idGyroSelezionato = mode(double(ssi.gyro_device_id_primary(inW)));
+    s.idAccSelezionato  = mode(double(ssi.accel_device_id_primary(inW)));
+elseif ~isempty(ss)
     k = find(seconds(ss.Properties.RowTimes) <= w1, 1, 'last');    % selezione in vigore nell'hover
     if isempty(k), k = 1; end
-    s.idGyroSelezionato  = double(ss.gyro_device_id(k));
-    s.idAccSelezionato   = double(ss.accel_device_id(k));
-    s.devGyroSelezionato = decodificaDeviceId(s.idGyroSelezionato);
+    s.idGyroSelezionato = double(ss.gyro_device_id(k));
+    s.idAccSelezionato  = double(ss.accel_device_id(k));
 end
+s.devGyroSelezionato = decodificaDeviceId(s.idGyroSelezionato);
 imu = dati(string(dati.TopicNames) == "vehicle_imu_status", :);
 for r = 1:height(imu)
     st = imu.TopicMessages{r};
@@ -710,10 +758,10 @@ for r = 1:height(imu)
 end
 
 % Frequenze di registrazione
-s.fsCombined  = frequenzaTopic(prendi(dati, "sensor_combined"));
-s.fsAttitude  = frequenzaTopic(prendi(dati, "vehicle_attitude"));
-s.fsEsc       = frequenzaTopic(esc);
-s.fsAttuatori = frequenzaTopic(prendi(dati, "actuator_motors"));
+s.fsCombined  = frequenzaTopic(prendi(dati, "sensor_combined"), w0, w1);
+s.fsAttitude  = frequenzaTopic(prendi(dati, "vehicle_attitude"), w0, w1);
+s.fsEsc       = frequenzaTopic(esc, w0, w1);
+s.fsAttuatori = frequenzaTopic(prendi(dati, "actuator_motors"), w0, w1);
 
 % Vibrazioni: giroscopio grezzo con la frequenza dai pacchetti
 [X, t] = spacchetta(gyr, 1 / g.fsPacchetti);
@@ -902,12 +950,27 @@ end
 d = sprintf("%d = %s bus %d / indirizzo %d / devtype 0x%02X", id, nomeBus, bus, indirizzo, tipo);
 end
 
-function fs = frequenzaTopic(tt)
-% Frequenza di registrazione di un topic: inverso dell'intervallo mediano
-if isempty(tt)
-    fs = NaN;
-else
-    fs = 1 / median(diff(seconds(tt.Properties.RowTimes)));
+function fs = frequenzaTopic(tt, w0, w1)
+% Frequenza di registrazione di un topic nell'hover: messaggi registrati diviso
+% durata. È più robusta dell'inverso dell'intervallo mediano, che con intervalli
+% irregolari dipende da quale intervallo cade a metà della distribuzione.
+fs = NaN;
+if isempty(tt), return; end
+t = seconds(tt.Properties.RowTimes);
+t = t(t >= w0 & t <= w1);
+if numel(t) >= 2
+    fs = (numel(t) - 1) / (t(end) - t(1));
+end
+end
+
+function v = valoreParametro(par, nomiPar, nome)
+% Valore di un parametro del log (NaN se manca)
+k = find(nomiPar == nome, 1);
+v = NaN;
+if ~isempty(k)
+    x = par{k, 2};
+    if iscell(x), x = x{1}; end
+    v = double(x);
 end
 end
 

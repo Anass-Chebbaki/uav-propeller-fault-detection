@@ -1,0 +1,390 @@
+% Analisi del dataset: documento di lavoro per la revisione 1.
+% Numeri: numeri.tex, copiati dai CSV di results/analisi_dataset.
+% Figure: incluse da results/analisi_dataset con percorsi relativi.
+% Compilazione: pdflatex analisi_dataset.tex (due volte).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, group-separator={\,}, group-minimum-digits=5}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../../results/analisi_dataset/}}
+\input{numeri}
+
+% Nomi di topic, campi e file, con i trattini bassi
+\newcommand{\tp}[1]{\texttt{\detokenize{#1}}}
+% Etichette: fatto verificato sui dati, ipotesi, domanda per il prof
+\newcommand{\fatto}{\textsf{\textbf{\color{green!45!black}[Fatto]}}}
+\newcommand{\ipotesi}{\textsf{\textbf{\color{orange!85!black}[Ipotesi]}}}
+\newcommand{\domanda}{\textsf{\textbf{\color{blue!70!black}[Domanda]}}}
+\newcommand{\voce}[1]{\paragraph{#1}}
+\setlist{itemsep=2pt, topsep=4pt}
+
+\title{Analisi del dataset\\[2pt]
+\large Rilevamento di pale danneggiate dai log di volo di un esarotore}
+\author{Anass Chebbaki\\
+\small Manutenzione preventiva per la robotica e l'automazione intelligente, UNIVPM, a.a.\ 2026/27}
+\date{Documento di lavoro per la revisione 1 (22/12/2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Il documento mette in ordine ciò che il dataset ha mostrato prima di costruire la pipeline di classificazione. Tutti i numeri delle misure vengono dalle tabelle e tutte le figure dalla cartella \tp{results/analisi_dataset}, prodotte dallo script \tp{src/analisi_dataset.m} sui \IVoliAnalizzati{} voli di hover. Per ogni argomento si dice che cosa si è misurato e come, che cosa è risultato, quale scelta ne deriva per la pipeline e, dove viene naturale, il collegamento al corso. Le affermazioni sono marcate come \fatto{} (verificato sui dati), \ipotesi{} (da verificare) o \domanda{} (da portare al prof).
+\end{abstract}
+
+\tableofcontents
+
+\section{Come leggere il documento}
+
+\voce{Fonti.} Le etichette dei voli (pale sane o danneggiate, motore, percentuale) non sono scritte nei log: stanno solo nei README di ogni sessione, cioè nei libri di volo del laboratorio. Sono state trascritte nel registro \tp{raw_data/registro_voli.csv}, una riga per file. Lo script legge il registro, apre i file \tp{.ulg} dei voli scelti e salva in \tp{results/analisi_dataset} solo tabelle CSV e figure PNG. Il file \tp{0_dizionario_colonne.csv} descrive ogni colonna con la sua unità, e \tp{7_indicatori.csv} raccoglie i numeri di sintesi citati qui.
+
+\voce{Termini usati.}
+\begin{description}[style=nextline, leftmargin=1.2em]
+\item[Log ULog e topic] Il controllore PX4 registra i dati in un file \tp{.ulg}. Ogni flusso di messaggi è un \emph{topic} (per esempio \tp{esc_status}), con i suoi campi; alcuni topic hanno più \emph{istanze}, una per sensore.
+\item[Dati grezzi FIFO] \tp{sensor_gyro_fifo} e \tp{sensor_accel_fifo} contengono i campioni del giroscopio e dell'accelerometro così come escono dal sensore, a pacchetti di 8 campioni. Sono gli unici dati abbastanza veloci per vedere le vibrazioni dei rotori; gli altri topic inerziali sono filtrati da PX4.
+\item[Frequenza di campionamento] Numero di campioni al secondo, $f_s$. Un segnale si può ricostruire solo fino a $f_s/2$ (frequenza di Nyquist).
+\item[PSD] Densità spettrale di potenza $S(f)$: dice come la potenza del segnale si distribuisce tra le frequenze. L'integrale di $S(f)$ su una banda è la potenza del segnale in quella banda. Qui si stima con il metodo di Welch: il segnale si divide in segmenti sovrapposti, ognuno pesato con una finestra di Hann, e si media lo spettro dei segmenti.
+\item[1$\times$, 2$\times$] Prima armonica: la frequenza di rotazione di un motore, $f = \text{RPM}/60$. Seconda armonica: il doppio.
+\item[dB] Un rapporto di potenze $P_2/P_1$ espresso come $10\log_{10}(P_2/P_1)$: \SI{0}{dB} vuol dire potenze uguali, \SI{-10}{dB} una potenza dieci volte più piccola.
+\item[\tp{device_id}] Numero con cui PX4 identifica ogni sensore. Contiene, dal bit meno significativo, il tipo di bus (3 bit), il numero del bus (5 bit), l'indirizzo (8 bit) e il tipo di dispositivo (8 bit), secondo la documentazione PX4 (\emph{Driver Development}, \emph{Device ID Encoding}).
+\end{description}
+
+\section{Il dataset e la scelta dei voli}
+
+\voce{Che cosa si è fatto.} Il registro elenca \IVoliRegistro{} file: i 104 \tp{.ulg} delle quattro sessioni utili e i 3 della sessione del 26/05, da ignorare per indicazione del prof. La colonna \tp{uso_proposto} assegna ogni volo a un gruppo, con questi criteri, presi dalle note dei README:
+\begin{itemize}
+\item \tp{nucleo_hover}: hover senza payload, con lo stato delle pale indicato nel README. È il gruppo su cui si sviluppa il metodo.
+\item \tp{hover_payload}: hover con payload montato (sessione del 12/06).
+\item \tp{traiettoria}: voli con quadrati, missioni o volo in \emph{Position} (sessioni del 04/06 e del 05/06).
+\item \tp{da_chiarire}: voli di prova o di riscaldamento in cui il README non dice lo stato delle pale.
+\item \tp{escludi}: controlli a terra, armamenti abortiti o erronei, voli troppo brevi, il volo del 12/06 che non si è alzato, la sessione del 26/05.
+\end{itemize}
+I criteri sono nostri: sono una proposta da confermare con il prof. Il registro è stato controllato confrontando l'elenco dei file della cartella dei dati, le righe del registro e le tabelle dei README: i 104 file della cartella sono tutti nel registro e viceversa, l'unico file citato in un README e assente è \tp{14_34_05.ulg} del 05/06, e per tutti i voli \tp{nucleo_hover} classe e motore coincidono con le tabelle dei README. \fatto
+
+\voce{Risultato.} I voli \tp{nucleo_hover} sono \IVoliHover{}: \IVoliHoverSani{} con pale sane, \IVoliHoverPalaCinque{} con una pala accorciata del 5\,\% e \IVoliHoverPalaUnoZero{} con una pala accorciata del 10\,\%. Sono divisi tra le sessioni come nelle tabelle~\ref{tab:sessioni} e~\ref{tab:motori} e nella figura~\ref{fig:sessioni}. \fatto
+
+\begin{table}[H]
+\centering
+\caption{Voli di hover (\tp{nucleo_hover}) per sessione e classe (\tp{1_voli_per_sessione.csv}).}
+\label{tab:sessioni}
+\TabVoliSessione
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Voli di hover danneggiati per sessione e motore con la pala accorciata (\tp{1_motori_danneggiati.csv}).}
+\label{tab:motori}
+\TabMotori
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{1_voli_per_sessione.png}
+\caption{Voli di hover per sessione e classe.}
+\label{fig:sessioni}
+\end{figure}
+
+\voce{Fattori di confondimento.} Un fattore di confondimento è una variabile diversa dal guasto che cambia insieme alla classe. Il classificatore può imparare quella al posto del guasto: è il rischio che il corso segnala quando un modello ``potrebbe addestrarsi sulla tipologia di volo e non sulla tipologia di guasto'' (slide 15, pp.~51--52). Nel dataset:
+\begin{itemize}
+\item 7 dei 9 voli sani sono del 27/05, mentre 14 dei 26 voli danneggiati sono del 12/06, l'unica sessione di hover con vento indicato (15--25~km/h). Un modello che riconoscesse la sessione indovinerebbe quei 14 voli senza guardare le pale. \fatto
+\item Il 12/06 non ha nessun hover sano senza payload. \fatto
+\item In ogni sessione la pala danneggiata è montata a turno su almeno cinque motori su sei: il modello non può limitarsi a riconoscere un motore. \fatto
+\end{itemize}
+
+\voce{Scelta.} Il metodo si sviluppa sui \IVoliHover{} voli \tp{nucleo_hover}. La validazione è per volo (\emph{leave-one-flight-out}: a turno un volo intero fa da test e tutti gli altri da addestramento), con una prova in cui si lascia fuori un'intera sessione e un test che cerca di predire la sessione dalle feature: se ci si riesce bene, le feature portano l'impronta della sessione.
+
+\section{Che cosa si misura in ogni volo}
+
+\voce{Tratto di hover.} Per ogni volo lo script individua il tratto di volo stabile dai giri dei motori registrati dagli ESC: è il tratto continuo più lungo in cui il giro medio dei sei motori supera il 70\,\% del suo 95-esimo percentile. Si scartano 5~s dopo il decollo e 5~s prima dell'atterraggio, e si tengono al massimo 60~s al centro, così che i voli lunghi del 12/06 non pesino più degli altri. Il tratto è di 60~s in tutti i voli tranne due: \tp{11_54_05} del 04/06 (\HoverBreveA~s) e \tp{13_55_15} del 12/06 (\HoverBreveB~s, atterraggio di emergenza per batteria scarica). \fatto
+
+\voce{Grandezze.} Nel tratto di hover si misurano la base dei tempi dei dati FIFO, l'IMU da cui provengono, la scala dell'accelerometro, i giri mediani dei sei motori, lo spettro delle vibrazioni e le frequenze di registrazione dei topic principali. La tabella dell'appendice~\ref{app:voli} riporta le misure principali volo per volo.
+
+\section{La base dei tempi dei dati grezzi}\label{sec:basetempi}
+
+Il prof ha avvertito che ``il modulo di acquisizione ha una sua frequenza propria''. Per cercare una vibrazione alla frequenza di un motore serve un asse delle frequenze giusto, e quindi la frequenza di campionamento vera del sensore.
+
+\voce{Che cosa si è misurato.} Ogni pacchetto FIFO dichiara il passo tra i suoi campioni, \tp{dt}, da cui la frequenza dichiarata $f_s^{\mathrm{dich}} = 1/\mathtt{dt}$. Ogni pacchetto ha anche un tempo assegnato dall'orologio del controllore. Dall'intervallo medio tra pacchetti consecutivi $\overline{\Delta t}$ (escludendo i buchi) e dal numero medio di campioni per pacchetto $\bar n$ si ricava quanti campioni arrivano davvero ogni secondo:
+\[
+f_s^{\mathrm{pac}} = \frac{\bar n}{\overline{\Delta t}} .
+\]
+Se si tratta la sequenza dei campioni come se fosse campionata a $f_s^{\mathrm{dich}}$ invece che a $f_s^{\mathrm{pac}}$, tutte le frequenze dello spettro si moltiplicano per $f_s^{\mathrm{dich}}/f_s^{\mathrm{pac}}$. Per decidere quale frequenza è giusta servono due riferimenti indipendenti:
+\begin{enumerate}
+\item \tp{vehicle_angular_velocity}, la velocità angolare che PX4 calcola e registra con i tempi del controllore: la frequenza giusta è quella che porta il picco delle vibrazioni del FIFO nello stesso punto del suo;
+\item la frequenza che PX4 stesso stima per il sensore, nel topic \tp{vehicle_imu_status}, purché si guardi l'istanza della stessa IMU (sezione~\ref{sec:imu}).
+\end{enumerate}
+
+\voce{Risultato.}
+\begin{itemize}
+\item Ogni pacchetto contiene sempre \ICampioniPacchettoMin{} campioni, e il passo dichiarato è lo stesso in tutti i voli: $f_s^{\mathrm{dich}} = \IFsDichiarata$~Hz. \fatto
+\item La frequenza dai pacchetti del giroscopio vale \IFsPacchettiMediana~Hz in mediana e varia pochissimo tra i voli, da \IFsPacchettiMin{} a \IFsPacchettiMax~Hz. Il rapporto $f_s^{\mathrm{dich}}/f_s^{\mathrm{pac}}$ è \IRapportoDichiarataPacchetti: con la frequenza dichiarata ogni frequenza esce del 6\,\% troppo alta. \fatto
+\item Il rapporto tra il picco delle vibrazioni del FIFO e quello di \tp{vehicle_angular_velocity} vale \IPiccoSuRiferimentoPacchetti{} in mediana con la frequenza dai pacchetti e \IPiccoSuRiferimentoDichiarata{} con quella dichiarata. I due picchi coincidono entro l'1\,\% in \IVoliPicchiEntroUnopct{} voli su \IVoliAnalizzati, e la frequenza dai pacchetti li avvicina più di quella dichiarata in \IVoliPacchettiPiuVicina{} voli. \fatto{} Nei voli rimanenti il massimo di \tp{vehicle_angular_velocity} cade sempre più in basso di quello del FIFO, su un'altra riga dello spettro: probabilmente la vibrazione di un altro motore, favorita dal filtro passa basso di bordo, che attenua di più le righe a frequenza più alta. \ipotesi
+\item Per l'IMU dei FIFO PX4 stima \IFsPxQuattroGyroStessaImu~Hz per il giroscopio e \IFsPxQuattroAccStessaImu~Hz per l'accelerometro: lo stesso valore ricavato dai pacchetti. \fatto
+\end{itemize}
+Le figure~\ref{fig:intervalli} e~\ref{fig:spettri2} mostrano le due verifiche su due voli della stessa sessione, scelti nello stesso giorno per non confrontare due giornate diverse.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{4_esempio1_intervalli_pacchetti.png}
+\caption{Intervalli tra pacchetti consecutivi nel volo sano \tp{13_56_40} (27/05). La linea tratteggiata è la durata che avrebbero 8 campioni alla frequenza dichiarata, la linea continua l'intervallo medio misurato. Nell'accelerometro il secondo gruppo, al doppio dell'intervallo, è fatto dai pacchetti mancanti.}
+\label{fig:intervalli}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{4_esempio2_spettri.png}
+\caption{Volo \tp{16_07_29} (27/05, pala di M1 al 10\,\%). La stessa sequenza di campioni del giroscopio FIFO, con la frequenza dichiarata (blu) e con quella dai pacchetti (rosso), a confronto con \tp{vehicle_angular_velocity} (giallo). La fascia grigia indica gli RPM/60 registrati dagli ESC per i sei motori; la linea punteggiata il doppio del picco.}
+\label{fig:spettri2}
+\end{figure}
+
+\voce{Scelta.} La sequenza FIFO si tratta alla frequenza ricavata dai pacchetti, \IFsPacchettiMediana~Hz, misurata volo per volo.
+
+\voce{Ipotesi e domanda.} La differenza tra frequenza dichiarata e frequenza effettiva è probabilmente la ``frequenza propria'' di cui parla il prof. \ipotesi{} \domanda{} Va chiesto mostrando questi risultati.
+
+\section{Da quale IMU vengono i dati}\label{sec:imu}
+
+Il Pixhawk 6X ha tre IMU, e nel log ci sono topic che si riferiscono a IMU diverse. Per confrontare due misure bisogna sapere se vengono dallo stesso sensore.
+
+\voce{Che cosa si è misurato.} Lo script confronta il \tp{device_id} dei FIFO con quello del giroscopio che PX4 usa per il controllo, da cui deriva \tp{vehicle_angular_velocity}, e con quelli delle tre istanze di \tp{vehicle_imu_status}.
+
+\voce{Risultato.}
+\begin{itemize}
+\item In tutti i \IVoliAnalizzati{} voli giroscopio e accelerometro dei FIFO sono la stessa IMU: \ImuFifo. \fatto
+\item Le corrisponde l'istanza \IIstanzaImuStatusGyroFifo{} di \tp{vehicle_imu_status}, quella che stima \IFsPxQuattroGyroStessaImu~Hz (sezione~\ref{sec:basetempi}). I valori di \IFsPxQuattroGyro{} e \IFsPxQuattroAcc~Hz riportati dall'istanza 0 appartengono a un'altra IMU e non c'entrano con i FIFO. \fatto
+\item L'IMU usata da PX4 per il controllo coincide con quella dei FIFO in \IVoliGyroFifoSelezionato{} voli su \IVoliAnalizzati{} (tabella~\ref{tab:imu}). \fatto
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Giroscopio usato da PX4 nel tratto di hover, numero di voli per IMU (\tp{2_misure_per_volo.csv}).}
+\label{tab:imu}
+\TabImuUsata
+\end{table}
+
+\voce{Conseguenza.} Le frequenze delle vibrazioni dei rotori sono le stesse per tutte le IMU montate sulla scheda, quindi il confronto dei picchi della sezione~\ref{sec:basetempi} vale comunque. Le ampiezze invece si possono confrontare solo se l'IMU è la stessa. Per questo non si usa il rapporto tra la PSD del FIFO e quella di \tp{vehicle_angular_velocity} come misura dell'effetto del filtro di bordo: nella maggior parte dei voli sono due sensori diversi. Il filtro resta documentato dai parametri: \tp{vehicle_angular_velocity} passa da un filtro passa basso con taglio a \ParGyroCutoff~Hz (\tp{IMU_GYRO_CUTOFF}, tabella~\ref{tab:parametri}).
+
+\voce{Scelta.} Le feature di vibrazione si calcolano solo dai FIFO, che vengono dalla stessa IMU in tutti i voli.
+
+\section{L'accelerometro: pacchetti mancanti e scala}
+
+\voce{Che cosa si è misurato.} Gli stessi intervalli tra pacchetti della sezione~\ref{sec:basetempi}, e il campo \tp{scale} di ogni pacchetto, il fattore che trasforma i valori interi registrati in m/s$^2$.
+
+\voce{Risultato.}
+\begin{itemize}
+\item Mancano in media il \IPacchettiMancantiAcc\,\% dei pacchetti dell'accelerometro, contro il \IPacchettiMancantiGyro\,\% di quelli del giroscopio (figura~\ref{fig:intervalli}). \fatto
+\item Il campo \tp{scale} assume due valori che si alternano da un pacchetto all'altro. Nel tratto di hover usa la scala più ampia il \IQuotaScalaAmpia\,\% dei pacchetti, in mediana sui voli. \fatto
+\item La scelta della scala non segue l'intensità delle vibrazioni: nel volo della figura~\ref{fig:scala}, prima del decollo e con vibrazioni basse, quasi tutti i pacchetti usano la scala ampia. L'idea che PX4 scelga la scala per evitare di saturare i valori interi non basta a spiegarlo. \ipotesi
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{4_esempio1_scala_accelerometro.png}
+\caption{Volo \tp{13_56_40}: intensità delle vibrazioni dell'accelerometro FIFO (sopra) e quota di pacchetti con la scala ampia (sotto), secondo per secondo. La fascia grigia è il tratto di hover analizzato.}
+\label{fig:scala}
+\end{figure}
+
+\voce{Scelta.} La scala si applica pacchetto per pacchetto. I buchi si gestiscono come buchi: i pacchetti dopo un buco non si incollano a quelli prima, perché sposterebbero in avanti tutti i tempi successivi.
+
+\section{Vibrazioni e giri dei motori}\label{sec:rotori}
+
+\voce{Perché la pala danneggiata dovrebbe vibrare alla frequenza del motore.} Una pala accorciata sposta il baricentro dell'elica fuori dall'asse. Una massa eccentrica $m$ a distanza $e$ dall'asse, che ruota con velocità angolare $\Omega$, genera una forza centrifuga di modulo $m e \Omega^2$ che ruota insieme all'elica. Nel piano del rotore le sue componenti sono
+\[
+F_x(t) = m e \Omega^2 \cos(\Omega t), \qquad F_y(t) = m e \Omega^2 \sin(\Omega t),
+\]
+cioè due sinusoidi alla frequenza di rotazione $f = \Omega/2\pi = \text{RPM}/60$. Anche la differenza di spinta tra la pala corta e l'altra ruota con l'elica e agisce alla stessa frequenza. È un segnale periodico di una macchina rotante (slide 06, pp.~20--21), e nello spettro compare come un picco a una frequenza nota, che cambia con il guasto (slide 08, p.~41). Ci si aspetta inoltre che il controllo compensi la spinta persa facendo girare più veloce il motore con la pala danneggiata.
+
+\voce{Che cosa si è misurato.} La PSD del giroscopio FIFO nel tratto di hover, alla frequenza dai pacchetti, con segmenti di $2^{14}$ campioni (circa 2~s, risoluzione di circa 0,5~Hz) e sovrapposizione del 50\,\%, sommata sui tre assi. Il picco dominante tra 60 e 160~Hz è $f_{1\times}$. Come riferimento si usa $f_{\mathrm{rif}}$: gli RPM/60 medi dei sei motori nei voli sani, quelli del motore danneggiato negli altri.
+
+\voce{Risultato.}
+\begin{itemize}
+\item Lo spettro ha tre gobbe, intorno a 100, 200 e 300~Hz, cioè a una, due e tre volte la frequenza del picco dominante (figura~\ref{fig:spettrisessione}). \fatto
+\item Il picco dominante segue i giri dei motori, ma non coincide con RPM/60: stimando la retta per l'origine $f_{1\times} = k \cdot f_{\mathrm{rif}}$ si ottiene $k = \IRapportoPiccoRpm$ su tutti i voli (\IRapportoPiccoRpmSani{} nei sani, \IRapportoPiccoRpmDanneggiati{} nei danneggiati), con una correlazione di \ICorrelazionePiccoRpm{} tra picco e giri (figura~\ref{fig:piccorpm}). Volo per volo il rapporto va da \RapportoMin{} a \RapportoMax. \fatto
+\item Gli RPM registrati variano a passi di \IPassoRpm{} RPM, cioè $100/7$, e in tutti i log il parametro di PX4 sul numero di poli vale \PoliParametro: PX4 converte i giri elettrici degli ESC in giri meccanici con 7 coppie polari. \fatto
+\item Con 12 poli invece di 14 i giri veri sarebbero $7/6 \approx 1{,}167$ volte quelli registrati, non lontano dal $k$ misurato; le coppie polari che porterebbero il rapporto esattamente a 1 sono \ICoppiePolariCompatibili. \ipotesi{} La dispersione tra voli è ampia, quindi il valore $7/6$ non è né confermato né escluso.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{5_spettri_sessione.png}
+\caption{PSD del giroscopio FIFO di tutti i voli di hover del 27/05, un volo per curva.}
+\label{fig:spettrisessione}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{5_picco_contro_rpm.png}
+\caption{Picco dominante delle vibrazioni contro RPM/60 registrati. La linea punteggiata è $f_{1\times} = \text{RPM}/60$, la linea continua la retta stimata.}
+\label{fig:piccorpm}
+\end{figure}
+
+\voce{Scelta.} Finché il numero di poli non è chiarito, le frequenze dei motori si ricavano dagli RPM degli ESC moltiplicati per un fattore $k$ stimato dai dati di addestramento, e le bande attorno a ogni motore si tengono abbastanza larghe da coprire sia $k = \IRapportoPiccoRpm$ sia $k = 7/6$, che distano circa il 2,5\,\%.
+
+\voce{Domanda.} Che motori monta il drone e con quanti poli? Se sono gli stessi del paper UAV-FD (T-Motor Air Gear 350), il numero si legge nella scheda tecnica. \domanda
+
+\section{Prima e seconda armonica}\label{sec:armoniche}
+
+Il paper UAV-FD collega lo sbilanciamento delle pale alla seconda armonica (sez.~II-B), mentre la derivazione della sezione~\ref{sec:rotori} porta alla prima. Si misurano entrambe.
+
+\voce{Che cosa si è misurato.} Detto $f_p$ il picco 1$\times$ di un volo, l'energia della vibrazione attorno alla prima e alla seconda armonica è l'integrale della PSD su una banda del $\pm 10\,\%$:
+\[
+E_{1\times} = \int_{0{,}9 f_p}^{1{,}1 f_p} S(f)\, df, \qquad
+E_{2\times} = \int_{1{,}8 f_p}^{2{,}2 f_p} S(f)\, df, \qquad
+R = 10 \log_{10} \frac{E_{2\times}}{E_{1\times}} \ \text{dB}.
+\]
+La banda del $\pm 10\,\%$ contiene le righe di tutti e sei i motori, che girano a velocità leggermente diverse, e le bande dell'1$\times$ e della 2$\times$ non si sovrappongono. L'integrale si calcola con la regola dei trapezi sui punti dello spettro. È un'esplorazione su tutti i voli insieme, non una validazione: serve a scegliere quali tipi di feature calcolare, non a fissare soglie.
+
+\voce{Risultato.}
+\begin{itemize}
+\item Il picco più alto tra 60 e 350~Hz è alla 1$\times$ in \IVoliPiccoDominanteUnox{} voli su \IVoliAnalizzati, alla 2$\times$ in \IVoliPiccoDominanteDuex. \fatto
+\item La 2$\times$ sta \IRapportoDuexUnoxSani~dB sotto la 1$\times$ nei voli sani e \IRapportoDuexUnoxDanneggiati~dB sotto in quelli danneggiati, in mediana. Il rapporto scende con il danno perché cresce l'energia della 1$\times$, mentre quella della 2$\times$ resta dello stesso ordine in tutte le classi (tabella~\ref{tab:armoniche}). \fatto
+\item Il massimo della banda della 2$\times$ cade tra \PiccoDueMin{} e \PiccoDueMax~Hz e non segue il doppio del picco 1$\times$: la correlazione tra i due è \ICorrelazionePiccoUnoxPiccoDuex, e il massimo sta entro l'1\,\% dal doppio della 1$\times$ in \IVoliPiccoDuexEntroUnopct{} voli. \fatto{} La gobba della 2$\times$ è larga e il suo massimo non segue la 1$\times$: per questo si usa l'energia della banda e non la posizione del massimo.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Energia alla prima e alla seconda armonica per sessione e classe (\tp{5_armoniche_per_sessione.csv}). La stessa classe in sessioni diverse mostra l'effetto della sessione.}
+\label{tab:armoniche}
+\TabArmoniche
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{5_seconda_armonica.png}
+\caption{A sinistra, il massimo della banda della 2$\times$ contro il picco 1$\times$: se fosse la seconda armonica del picco dominante, i punti starebbero sulla linea punteggiata. A destra, il rapporto $R$ per classe e sessione.}
+\label{fig:armoniche}
+\end{figure}
+
+\voce{Il risultato debole.} Nella sessione del 27/05 l'energia della 1$\times$ dei voli al 5\,\% si sovrappone a quella dei voli sani (tabella~\ref{tab:armoniche}): nell'energia totale della banda il 5\,\% non si vede. Il volo al 10\,\% della stessa sessione invece si stacca. \fatto{} Va detto chiaramente: distinguere il 5\,\% dalle pale sane sarà la parte difficile del problema. Nella figura~\ref{fig:spettrisessione} alcune curve al 5\,\% hanno più energia ai lati della gobba della 1$\times$, tra circa 110 e 175~Hz: è un'osservazione da verificare con le feature, non un risultato. \ipotesi
+
+\voce{Un volo da guardare.} Il volo sano \tp{14_09_26} (27/05) ha un'energia 1$\times$ molto più bassa degli altri (\VoloSanoBassaEnergia~(rad/s)$^2$) e quindi un rapporto $R$ alto (\VoloSanoBassaR~dB). Va controllato prima di usarlo in addestramento.
+
+\voce{Scelta.} Le feature di vibrazione guardano la frequenza di ciascun motore: energia alla 1$\times$ di ogni motore come feature principale, 2$\times$ e 3$\times$ come feature secondarie, ed energia ai lati della 1$\times$. È il tipo di feature nel dominio della frequenza che il corso chiama banda di potenza (slide 08, p.~25).
+
+\voce{Domanda.} La seconda armonica a cui si riferisce il paper è quella che ci si aspetta anche qui, o i dati di questo drone, dove domina la 1$\times$, sono un caso diverso? \domanda
+
+\section{Frequenze di registrazione e configurazione}
+
+\voce{Che cosa si è misurato.} La frequenza con cui ogni topic è registrato, misurata nel tratto di hover, e i parametri di PX4 sui filtri e sul logging, per ogni volo.
+
+\voce{Risultato.}
+\begin{itemize}
+\item La frequenza dei FIFO è la stessa in tutte le sessioni, mentre quella di \tp{sensor_combined} passa da \IFsSensorCombinedMax{} a \IFsSensorCombinedMin~Hz e quella di \tp{vehicle_attitude} da \IFsVehicleAttitudeMax{} a \IFsVehicleAttitudeMin~Hz dopo il 27/05 (tabella~\ref{tab:frequenze}, figura~\ref{fig:frequenze}). \fatto
+\item I parametri di PX4 sui filtri e sul logging \ParametriCostantiTesto{} (tabella~\ref{tab:parametri}): la configurazione non distingue le sessioni. \fatto
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Frequenze di registrazione in Hz, mediane per sessione (\tp{6_frequenze_per_sessione.csv}).}
+\label{tab:frequenze}
+\TabFrequenze
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Parametri di PX4 su filtri e logging, per sessione (\tp{6_parametri_per_sessione.csv}). Un solo valore vuol dire che è uguale in tutti i voli della sessione.}
+\label{tab:parametri}
+\TabParametri
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{6_frequenze_per_sessione.png}
+\caption{Frequenze di registrazione per sessione.}
+\label{fig:frequenze}
+\end{figure}
+
+\voce{Scelta.} Nessuna feature si calcola da topic la cui frequenza di registrazione cambia tra le sessioni: sarebbe un'impronta della sessione. Le feature vengono dai FIFO e dagli RPM degli ESC.
+
+\section{Riepilogo}
+
+\subsection*{Fatti verificati sui dati}
+\begin{itemize}
+\item I \IVoliHover{} voli di hover sono sbilanciati tra sessioni: la sessione è il primo fattore di confondimento da controllare.
+\item I FIFO vanno trattati a \IFsPacchettiMediana~Hz, non agli \IFsDichiarata~Hz dichiarati: lo confermano sia \tp{vehicle_angular_velocity} sia la stima di PX4 per la stessa IMU.
+\item I FIFO vengono dalla stessa IMU in tutti i voli; PX4 per il controllo usa spesso un'altra IMU.
+\item All'accelerometro manca circa il 3\,\% dei pacchetti e la scala cambia da un pacchetto all'altro.
+\item La vibrazione dominante è alla prima armonica dei rotori, in tutti i voli, e cresce con il danno; la seconda non cresce.
+\item Il picco dominante sta a circa \IRapportoPiccoRpm{} volte gli RPM/60 registrati.
+\item Al 5\,\% l'energia totale della 1$\times$ non distingue i voli danneggiati da quelli sani nella stessa sessione.
+\end{itemize}
+
+\subsection*{Ipotesi da verificare}
+\begin{itemize}
+\item La ``frequenza propria'' del prof è la differenza tra frequenza dichiarata e frequenza effettiva dei FIFO.
+\item I motori hanno 12 poli e i giri veri sono 7/6 di quelli registrati.
+\item Il 5\,\% si vede ai lati della 1$\times$ o alla frequenza del singolo motore, non nell'energia totale della banda.
+\item La scelta della scala dell'accelerometro non dipende solo dall'ampiezza del segnale.
+\end{itemize}
+
+\subsection*{Domande per il prof}
+\begin{enumerate}
+\item Quali voli usare: solo hover, o anche hover con payload e traiettorie? I criteri della colonna \tp{uso_proposto} vanno bene?
+\item Il file \tp{14_34_05.ulg} del 05/06, citato nel README, esiste? Si può avere \tp{piano-voli.md}?
+\item Nei voli di riscaldamento e di prova (per esempio \tp{13_40_57} del 27/05 e \tp{13_16_19} del 12/06) le pale erano sane? Il secondo sarebbe l'unico hover sano senza payload del 12/06.
+\item Binario vuol dire sano contro danneggiato, con 5\,\% e 10\,\% insieme, anche se il 5\,\% è molto più difficile da vedere?
+\item Che motori monta il drone, e con quanti poli?
+\item Si possono usare come ingressi i giri degli ESC e i comandi ai motori, o solo i dati inerziali?
+\item Con lo sbilanciamento tra sessioni, è accettabile usare il 12/06 come test esterno?
+\item La ``frequenza propria'' è la differenza tra frequenza dichiarata ed effettiva dei FIFO?
+\item La seconda armonica del paper vale anche per questo drone, dove domina la prima?
+\item Con il ridimensionamento, i classificatori si possono portare già alla revisione 2?
+\item I ``sensori aggiuntivi per il segnale RPM'' della consegna sono la telemetria degli ESC o un sensore separato?
+\end{enumerate}
+
+\subsection*{Scelte per la pipeline}
+\begin{enumerate}
+\item Voli \tp{nucleo_hover}, tratto di hover stabile, al massimo 60~s per volo.
+\item FIFO del giroscopio e dell'accelerometro alla frequenza dai pacchetti, misurata volo per volo; scala dell'accelerometro per pacchetto; buchi gestiti, non incollati.
+\item Frequenze dei motori dagli RPM degli ESC per un fattore $k$ stimato in addestramento, con bande che coprono $k$ tra \IRapportoPiccoRpm{} e $7/6$.
+\item Feature di vibrazione alla frequenza di ciascun motore (1$\times$, poi 2$\times$, 3$\times$ ed energia ai lati), più l'asimmetria dei giri tra motori; niente feature da topic con frequenza di registrazione diversa tra sessioni.
+\item Validazione per volo, con una sessione lasciata fuori e il test di predizione della sessione.
+\end{enumerate}
+
+\voce{Prossimo passo.} La consegna chiede per la revisione 1 il datalog uniformato in frequenza di campionamento. I segnali da portare su una base dei tempi comune sono i FIFO (circa \IFsPacchettiMediana~Hz, con buchi), gli RPM degli ESC (circa \IFsEscMax~Hz) e i comandi ai motori. La proposta è una griglia comune a 1~kHz: conserva fino a 500~Hz, cioè la 1$\times$, la 2$\times$ e la 3$\times$, purché prima di sottocampionare i FIFO si applichi un filtro passa basso anti-aliasing (slide 20, p.~12).
+
+\appendix
+\section{Misure per volo}\label{app:voli}
+
+Dalla tabella \tp{2_misure_per_volo.csv}. Cl.\ = classe in percentuale, Mot.\ = motore con la pala accorciata, Hover = durata del tratto analizzato, $E_{1\times}$ in (rad/s)$^2$.
+
+{\small\setlength{\tabcolsep}{4pt}\TabVoli}
+
+\section{Parametri dello script}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Parametro & Valore & Significato \\
+\midrule
+\tp{sogliaVolo} & 0,7 & hover: giro medio sopra il 70\,\% del 95-esimo percentile \\
+\tp{margine} & 5~s & scartati dopo il decollo e prima dell'atterraggio \\
+\tp{durataMax} & 60~s & durata massima analizzata per volo \\
+\tp{nPSD} & $2^{14}$ campioni & lunghezza dei segmenti della PSD (circa 2~s) \\
+\tp{bandaPicco} & 60--160~Hz & banda in cui si cerca il picco 1$\times$ \\
+\tp{semiBanda} & 10\,\% & semibanda attorno a 1$\times$ e 2$\times$ per l'energia \\
+\tp{bandaLarga} & 60--350~Hz & banda in cui si guarda quale armonica domina \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

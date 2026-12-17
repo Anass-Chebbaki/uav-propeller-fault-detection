@@ -1,0 +1,164 @@
+% numeri.tex: valori copiati dai CSV di results/analisi_dataset (non modificare a mano).
+% Ogni macro riporta il file e la colonna da cui viene.
+
+\newcommand{\IVoliRegistro}{\num{107}}% 7_indicatori.csv: voli_registro
+\newcommand{\IVoliHover}{\num{35}}% 7_indicatori.csv: voli_hover
+\newcommand{\IVoliHoverSani}{\num{9}}% 7_indicatori.csv: voli_hover_sani
+\newcommand{\IVoliHoverPalaCinque}{\num{7}}% 7_indicatori.csv: voli_hover_pala_5
+\newcommand{\IVoliHoverPalaUnoZero}{\num{19}}% 7_indicatori.csv: voli_hover_pala_10
+\newcommand{\IVoliAnalizzati}{\num{35}}% 7_indicatori.csv: voli_analizzati
+\newcommand{\IFsDichiarata}{\num{8370.5}}% 7_indicatori.csv: fs_dichiarata
+\newcommand{\IFsPacchettiMediana}{\num{7895.3}}% 7_indicatori.csv: fs_pacchetti_mediana
+\newcommand{\IFsPacchettiMin}{\num{7892.6}}% 7_indicatori.csv: fs_pacchetti_min
+\newcommand{\IFsPacchettiMax}{\num{7897.2}}% 7_indicatori.csv: fs_pacchetti_max
+\newcommand{\IRapportoDichiarataPacchetti}{\num{1.0602}}% 7_indicatori.csv: rapporto_dichiarata_pacchetti
+\newcommand{\ICampioniPacchettoMin}{\num{8}}% 7_indicatori.csv: campioni_pacchetto_min
+\newcommand{\ICampioniPacchettoMax}{\num{8}}% 7_indicatori.csv: campioni_pacchetto_max
+\newcommand{\IPacchettiMancantiGyro}{\num{0.007}}% 7_indicatori.csv: pacchetti_mancanti_gyro
+\newcommand{\IPacchettiMancantiAcc}{\num{2.87}}% 7_indicatori.csv: pacchetti_mancanti_acc
+\newcommand{\IPiccoSuRiferimentoPacchetti}{\num{1.001}}% 7_indicatori.csv: picco_su_riferimento_pacchetti
+\newcommand{\IPiccoSuRiferimentoDichiarata}{\num{1.062}}% 7_indicatori.csv: picco_su_riferimento_dichiarata
+\newcommand{\IFsPxQuattroGyro}{\num{9062}}% 7_indicatori.csv: fs_px4_gyro
+\newcommand{\IFsPxQuattroAcc}{\num{4531}}% 7_indicatori.csv: fs_px4_acc
+\newcommand{\IFsPxQuattroGyroStessaImu}{\num{7895}}% 7_indicatori.csv: fs_px4_gyro_stessa_imu
+\newcommand{\IFsPxQuattroAccStessaImu}{\num{7895}}% 7_indicatori.csv: fs_px4_acc_stessa_imu
+\newcommand{\IVoliPicchiEntroUnopct}{\num{27}}% 7_indicatori.csv: voli_picchi_entro_1pct
+\newcommand{\IVoliPacchettiPiuVicina}{\num{35}}% 7_indicatori.csv: voli_pacchetti_piu_vicina
+\newcommand{\IVoliGyroFifoSelezionato}{\num{4}}% 7_indicatori.csv: voli_gyro_fifo_selezionato
+\newcommand{\IVoliImuPxQuattroNonRegistrata}{\num{0}}% 7_indicatori.csv: voli_imu_px4_non_registrata
+\newcommand{\IIstanzaImuStatusGyroFifo}{\num{1}}% 7_indicatori.csv: istanza_imu_status_gyro_fifo
+\newcommand{\IQuotaScalaAmpia}{\num{70}}% 7_indicatori.csv: quota_scala_ampia
+\newcommand{\IRapportoPiccoRpm}{\num{1.139}}% 7_indicatori.csv: rapporto_picco_rpm
+\newcommand{\IRapportoPiccoRpmSani}{\num{1.131}}% 7_indicatori.csv: rapporto_picco_rpm_sani
+\newcommand{\IRapportoPiccoRpmDanneggiati}{\num{1.141}}% 7_indicatori.csv: rapporto_picco_rpm_danneggiati
+\newcommand{\ICorrelazionePiccoRpm}{\num{0.64}}% 7_indicatori.csv: correlazione_picco_rpm
+\newcommand{\IPassoRpm}{\num{14.28}}% 7_indicatori.csv: passo_rpm
+\newcommand{\ICoppiePolariPxQuattro}{\num{7.00}}% 7_indicatori.csv: coppie_polari_px4
+\newcommand{\ICoppiePolariCompatibili}{\num{6.15}}% 7_indicatori.csv: coppie_polari_compatibili
+\newcommand{\IRapportoPiccoDuexPiccoUnox}{\num{2.039}}% 7_indicatori.csv: rapporto_picco2x_picco1x
+\newcommand{\ICorrelazionePiccoUnoxPiccoDuex}{\num{-0.10}}% 7_indicatori.csv: correlazione_picco1x_picco2x
+\newcommand{\IVoliPiccoDuexEntroUnopct}{\num{8}}% 7_indicatori.csv: voli_picco2x_entro_1pct
+\newcommand{\IVoliPiccoDominanteUnox}{\num{35}}% 7_indicatori.csv: voli_picco_dominante_1x
+\newcommand{\IVoliPiccoDominanteDuex}{\num{0}}% 7_indicatori.csv: voli_picco_dominante_2x
+\newcommand{\IRapportoDuexUnoxSani}{\num{-11.3}}% 7_indicatori.csv: rapporto_2x_1x_sani
+\newcommand{\IRapportoDuexUnoxDanneggiati}{\num{-15.4}}% 7_indicatori.csv: rapporto_2x_1x_danneggiati
+\newcommand{\IFsSensorCombinedMin}{\num{143}}% 7_indicatori.csv: fs_sensor_combined_min
+\newcommand{\IFsSensorCombinedMax}{\num{210}}% 7_indicatori.csv: fs_sensor_combined_max
+\newcommand{\IFsVehicleAttitudeMin}{\num{143}}% 7_indicatori.csv: fs_vehicle_attitude_min
+\newcommand{\IFsVehicleAttitudeMax}{\num{210}}% 7_indicatori.csv: fs_vehicle_attitude_max
+\newcommand{\IFsEscMin}{\num{69.0}}% 7_indicatori.csv: fs_esc_min
+\newcommand{\IFsEscMax}{\num{70.4}}% 7_indicatori.csv: fs_esc_max
+\newcommand{\IParametriCostanti}{\num{1}}% 7_indicatori.csv: parametri_costanti
+
+\newcommand{\TabVoliSessione}{%% 1_voli_per_sessione.csv
+\begin{tabular}{lrrrl}\toprule
+Sessione & Sani & Pala al 5\,\% & Pala al 10\,\% & Vento [km/h] \\ \midrule
+2026-05-27 & 7 & 6 & 1 & non indicato \\
+2026-06-04 & 2 & 0 & 5 & non indicato \\
+2026-06-12 & 0 & 1 & 13 & 15--25 \\
+\midrule
+Totale & 9 & 7 & 19 & \\
+\bottomrule\end{tabular}}
+
+\newcommand{\TabMotori}{%% 1_motori_danneggiati.csv
+\begin{tabular}{lrrrrrr}\toprule
+Sessione & M1 & M2 & M3 & M4 & M5 & M6 \\ \midrule
+2026-05-27 & 2 & 1 & 1 & 1 & 1 & 1 \\
+2026-06-04 & 0 & 1 & 1 & 1 & 1 & 1 \\
+2026-06-12 & 2 & 3 & 2 & 3 & 2 & 2 \\
+\bottomrule\end{tabular}}
+
+\newcommand{\TabArmoniche}{%% 5_armoniche_per_sessione.csv
+\begin{tabular}{llr rrr rrr r}\toprule
+ & & & \multicolumn{3}{c}{$E_{1\times}$ [(rad/s)$^2$]} & \multicolumn{3}{c}{$E_{2\times}$ [(rad/s)$^2$]} & $R$ [dB] \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Sessione & Classe & Voli & min & mediana & max & min & mediana & max & mediana \\ \midrule
+2026-05-27 & 0\,\% & 7 & \num{0.027} & \num{0.081} & \num{0.114} & \num{0.0050} & \num{0.0062} & \num{0.0079} & \num{-11.2} \\
+2026-05-27 & 5\,\% & 6 & \num{0.060} & \num{0.070} & \num{0.112} & \num{0.0039} & \num{0.0057} & \num{0.0061} & \num{-10.7} \\
+2026-05-27 & 10\,\% & 1 & \num{0.293} & \num{0.293} & \num{0.293} & \num{0.0050} & \num{0.0050} & \num{0.0050} & \num{-17.7} \\
+2026-06-04 & 0\,\% & 2 & \num{0.112} & \num{0.123} & \num{0.134} & \num{0.0038} & \num{0.0068} & \num{0.0098} & \num{-13.0} \\
+2026-06-04 & 10\,\% & 5 & \num{0.084} & \num{0.175} & \num{0.731} & \num{0.0037} & \num{0.0053} & \num{0.0061} & \num{-14.7} \\
+2026-06-12 & 5\,\% & 1 & \num{0.112} & \num{0.112} & \num{0.112} & \num{0.0075} & \num{0.0075} & \num{0.0075} & \num{-11.7} \\
+2026-06-12 & 10\,\% & 13 & \num{0.143} & \num{0.345} & \num{0.732} & \num{0.0028} & \num{0.0050} & \num{0.0086} & \num{-18.1} \\
+\bottomrule\end{tabular}}
+\newcommand{\ArmonicheConMinMax}{1}
+
+\newcommand{\TabFrequenze}{%% 6_frequenze_per_sessione.csv (mediane per sessione)
+\begin{tabular}{lrrrrrr}\toprule
+Sessione & Voli & \texttt{sensor\_} & \texttt{vehicle\_} & \texttt{actuator\_} & \texttt{esc\_} & FIFO \\
+ & & \texttt{combined} & \texttt{attitude} & \texttt{motors} & \texttt{status} & giroscopio \\ \midrule
+2026-05-27 & 14 & \num{210} & \num{210} & \num{885} & \num{70.4} & \num{7894.0} \\
+2026-06-04 & 7 & \num{143} & \num{143} & \num{880} & \num{69.0} & \num{7894.5} \\
+2026-06-12 & 14 & \num{143} & \num{143} & \num{881} & \num{70.4} & \num{7895.5} \\
+\bottomrule\end{tabular}}
+
+\newcommand{\TabParametri}{%% 6_parametri_per_sessione.csv
+\begin{tabular}{lrcccc}\toprule
+Sessione & Voli & \texttt{IMU\_GYRO\_CUTOFF} & \texttt{IMU\_ACCEL\_CUTOFF} & \texttt{IMU\_GYRO\_RATEMAX} & \texttt{SDLOG\_PROFILE} \\ \midrule
+2026-05-27 & 14 & \num{40} & \num{30} & \num{1000} & \num{857} \\
+2026-06-04 & 7 & \num{40} & \num{30} & \num{1000} & \num{857} \\
+2026-06-12 & 14 & \num{40} & \num{30} & \num{1000} & \num{857} \\
+\bottomrule\end{tabular}}
+\newcommand{\ParGyroCutoff}{\num{40}}% 6_parametri_per_sessione.csv: parGyroCutoff
+\newcommand{\ParAccCutoff}{\num{30}}% 6_parametri_per_sessione.csv: parAccCutoff
+\newcommand{\ParametriCostantiTesto}{sono uguali in tutti i voli}% 7_indicatori.csv: parametri_costanti
+
+\newcommand{\TabVoli}{%% 2_misure_per_volo.csv
+\begin{longtable}{llrlrrrrrr}\toprule
+Sessione & File & Cl. & Mot. & Hover [s] & $f_{1\times}$ [Hz] & $f_{\mathrm{rif}}$ [Hz] & $f_{1\times}/f_{\mathrm{rif}}$ & $E_{1\times}$ & $R$ [dB] \\ \midrule\endfirsthead
+\toprule Sessione & File & Cl. & Mot. & Hover [s] & $f_{1\times}$ [Hz] & $f_{\mathrm{rif}}$ [Hz] & $f_{1\times}/f_{\mathrm{rif}}$ & $E_{1\times}$ & $R$ [dB] \\ \midrule\endhead
+\bottomrule\endfoot
+2026-05-27 & \texttt{13\_51\_37.ulg} & 0 &  & \num{60.0} & \num{97.3} & \num{85.9} & \num{1.133} & \num{0.098} & \num{-11.6} \\
+2026-05-27 & \texttt{13\_56\_40.ulg} & 0 &  & \num{60.0} & \num{98.8} & \num{85.9} & \num{1.149} & \num{0.074} & \num{-11.1} \\
+2026-05-27 & \texttt{14\_00\_42.ulg} & 0 &  & \num{60.0} & \num{98.8} & \num{85.9} & \num{1.150} & \num{0.089} & \num{-12.5} \\
+2026-05-27 & \texttt{14\_05\_57.ulg} & 0 &  & \num{60.0} & \num{97.8} & \num{86.1} & \num{1.136} & \num{0.076} & \num{-11.0} \\
+2026-05-27 & \texttt{14\_09\_26.ulg} & 0 &  & \num{60.0} & \num{99.2} & \num{86.1} & \num{1.153} & \num{0.027} & \num{-5.4} \\
+2026-05-27 & \texttt{14\_12\_24.ulg} & 0 &  & \num{60.0} & \num{96.8} & \num{85.9} & \num{1.127} & \num{0.081} & \num{-11.2} \\
+2026-05-27 & \texttt{14\_15\_52.ulg} & 0 &  & \num{60.0} & \num{98.3} & \num{86.0} & \num{1.142} & \num{0.114} & \num{-12.2} \\
+2026-05-27 & \texttt{15\_47\_35.ulg} & 5 & M2 & \num{60.0} & \num{101.7} & \num{89.3} & \num{1.139} & \num{0.112} & \num{-14.6} \\
+2026-05-27 & \texttt{15\_50\_20.ulg} & 5 & M4 & \num{60.0} & \num{104.1} & \num{89.3} & \num{1.166} & \num{0.066} & \num{-10.5} \\
+2026-05-27 & \texttt{15\_54\_10.ulg} & 5 & M5 & \num{60.0} & \num{100.7} & \num{89.3} & \num{1.128} & \num{0.060} & \num{-10.0} \\
+2026-05-27 & \texttt{16\_00\_57.ulg} & 5 & M1 & \num{60.0} & \num{103.1} & \num{88.1} & \num{1.171} & \num{0.087} & \num{-12.2} \\
+2026-05-27 & \texttt{16\_03\_10.ulg} & 5 & M3 & \num{60.0} & \num{101.2} & \num{89.3} & \num{1.133} & \num{0.074} & \num{-10.8} \\
+2026-05-27 & \texttt{16\_05\_24.ulg} & 5 & M6 & \num{60.0} & \num{98.8} & \num{86.7} & \num{1.140} & \num{0.063} & \num{-10.6} \\
+2026-05-27 & \texttt{16\_07\_29.ulg} & 10 & M1 & \num{60.0} & \num{104.6} & \num{89.3} & \num{1.171} & \num{0.293} & \num{-17.7} \\
+2026-06-04 & \texttt{11\_52\_13.ulg} & 0 &  & \num{60.0} & \num{97.8} & \num{86.8} & \num{1.127} & \num{0.134} & \num{-11.3} \\
+2026-06-04 & \texttt{11\_54\_05.ulg} & 0 &  & \num{54.8} & \num{92.0} & \num{86.5} & \num{1.064} & \num{0.112} & \num{-14.7} \\
+2026-06-04 & \texttt{12\_21\_42.ulg} & 10 & M3 & \num{60.0} & \num{107.9} & \num{91.4} & \num{1.181} & \num{0.155} & \num{-14.7} \\
+2026-06-04 & \texttt{12\_28\_29.ulg} & 10 & M6 & \num{60.0} & \num{98.3} & \num{90.5} & \num{1.086} & \num{0.084} & \num{-13.5} \\
+2026-06-04 & \texttt{12\_39\_37.ulg} & 10 & M2 & \num{60.0} & \num{107.0} & \num{92.8} & \num{1.152} & \num{0.731} & \num{-21.9} \\
+2026-06-04 & \texttt{12\_43\_47.ulg} & 10 & M4 & \num{60.0} & \num{100.2} & \num{87.1} & \num{1.150} & \num{0.175} & \num{-14.5} \\
+2026-06-04 & \texttt{12\_46\_09.ulg} & 10 & M5 & \num{60.0} & \num{103.6} & \num{90.2} & \num{1.148} & \num{0.201} & \num{-15.7} \\
+2026-06-12 & \texttt{13\_20\_00.ulg} & 5 & M4 & \num{60.0} & \num{100.7} & \num{90.2} & \num{1.116} & \num{0.112} & \num{-11.7} \\
+2026-06-12 & \texttt{13\_27\_52.ulg} & 10 & M1 & \num{60.0} & \num{99.8} & \num{87.8} & \num{1.136} & \num{0.639} & \num{-20.3} \\
+2026-06-12 & \texttt{13\_33\_16.ulg} & 10 & M1 & \num{60.0} & \num{101.2} & \num{86.0} & \num{1.178} & \num{0.576} & \num{-20.5} \\
+2026-06-12 & \texttt{13\_37\_29.ulg} & 10 & M3 & \num{60.0} & \num{96.4} & \num{85.0} & \num{1.134} & \num{0.249} & \num{-17.0} \\
+2026-06-12 & \texttt{13\_40\_32.ulg} & 10 & M3 & \num{60.0} & \num{96.9} & \num{84.0} & \num{1.153} & \num{0.266} & \num{-14.9} \\
+2026-06-12 & \texttt{13\_44\_15.ulg} & 10 & M6 & \num{60.0} & \num{99.8} & \num{88.3} & \num{1.129} & \num{0.209} & \num{-17.1} \\
+2026-06-12 & \texttt{13\_47\_50.ulg} & 10 & M6 & \num{60.0} & \num{100.7} & \num{86.9} & \num{1.159} & \num{0.199} & \num{-14.5} \\
+2026-06-12 & \texttt{13\_52\_09.ulg} & 10 & M2 & \num{60.0} & \num{106.0} & \num{89.3} & \num{1.187} & \num{0.622} & \num{-20.7} \\
+2026-06-12 & \texttt{13\_55\_15.ulg} & 10 & M2 & \num{24.2} & \num{104.6} & \num{88.8} & \num{1.178} & \num{0.696} & \num{-24.0} \\
+2026-06-12 & \texttt{13\_59\_52.ulg} & 10 & M2 & \num{60.0} & \num{104.1} & \num{89.5} & \num{1.163} & \num{0.732} & \num{-24.0} \\
+2026-06-12 & \texttt{14\_06\_38.ulg} & 10 & M5 & \num{60.0} & \num{95.9} & \num{90.0} & \num{1.066} & \num{0.143} & \num{-16.9} \\
+2026-06-12 & \texttt{14\_09\_45.ulg} & 10 & M5 & \num{60.0} & \num{96.9} & \num{88.3} & \num{1.097} & \num{0.159} & \num{-15.1} \\
+2026-06-12 & \texttt{14\_15\_24.ulg} & 10 & M4 & \num{60.0} & \num{101.7} & \num{90.5} & \num{1.124} & \num{0.345} & \num{-19.9} \\
+2026-06-12 & \texttt{14\_18\_32.ulg} & 10 & M4 & \num{60.0} & \num{100.2} & \num{91.2} & \num{1.099} & \num{0.352} & \num{-18.1} \\
+\end{longtable}}
+
+\newcommand{\VoloSanoBassaEnergia}{\num{0.027}}% 2_misure_per_volo.csv: energia1x di 14_09_26
+\newcommand{\VoloSanoBassaR}{\num{-5.4}}% 2_misure_per_volo.csv: rapporto2x1x_dB di 14_09_26
+\newcommand{\HoverBreveA}{\num{55}}% 2_misure_per_volo.csv: fineHover - inizioHover di 11_54_05
+\newcommand{\HoverBreveB}{\num{24}}% 2_misure_per_volo.csv: fineHover - inizioHover di 13_55_15
+\newcommand{\RapportoMin}{\num{1.064}}% 2_misure_per_volo.csv: minimo di rapporto_picco_rif
+\newcommand{\RapportoMax}{\num{1.187}}% 2_misure_per_volo.csv: massimo di rapporto_picco_rif
+\newcommand{\PiccoDueMin}{\num{192}}% 2_misure_per_volo.csv: minimo di fPicco2x
+\newcommand{\PiccoDueMax}{\num{211}}% 2_misure_per_volo.csv: massimo di fPicco2x
+\newcommand{\PoliParametro}{\texttt{MOT\_POLE\_COUNT=14}}% 2_misure_per_volo.csv: poliParametro (valori distinti)
+\newcommand{\ImuFifo}{\texttt{2490386 = SPI bus 2 / indirizzo 0 / devtype 0x26}}% 2_misure_per_volo.csv: devGyroFifo (valori distinti: 1)
+\newcommand{\TabImuUsata}{%% 2_misure_per_volo.csv: devGyroSelezionato, voli per valore
+\begin{tabular}{lr}\toprule
+Giroscopio usato da PX4 (\texttt{device\_id} decodificato) & Voli \\ \midrule
+\texttt{2424858 = SPI bus 3 / indirizzo 0 / devtype 0x25} & 29 \\
+\texttt{2490386 = SPI bus 2 / indirizzo 0 / devtype 0x26} & 4 \\
+\texttt{2752522 = SPI bus 1 / indirizzo 0 / devtype 0x2A} & 2 \\
+\bottomrule\end{tabular}}

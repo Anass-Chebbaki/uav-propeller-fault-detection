@@ -3,6 +3,7 @@ raw_data/**/*.ulg
 raw_data/2026-05-26/
 
 # File di lavoro di MATLAB
+cache/
 *.mat
 *.asv
 *.mlx.autosave
@@ -17,9 +18,12 @@ slprj/
 *.lof
 *.log
 *.lot
+*.nav
 *.out
+*.snm
 *.synctex.gz
 *.toc
+*.vrb
 *.xdv
 
 # OS

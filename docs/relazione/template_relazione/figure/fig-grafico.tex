@@ -1,0 +1,53 @@
+% =====================================================================
+%  Figura: grafico a linee in scala di grigi
+%  Richiamata in capitoli/capitolo2.tex (etichetta fig:grafico)
+%  Fonte: DATI FITTIZI, solo dimostrativi
+% =====================================================================
+\begin{tikzpicture}
+    \begin{axis}[
+        width=0.82\textwidth,
+        height=6cm,
+        xmin=1, xmax=5,
+        ymin=0, ymax=12,
+        xtick={1,2,3,4,5},
+        ytick={0,2,4,6,8,10,12},
+        xlabel={Grandezza sull'asse $x$ (unità)},
+        ylabel={Grandezza sull'asse $y$ (unità)},
+        tick align=outside,
+        grid=major,
+        major grid style={black!35, line width=0.4pt},
+        axis line style={black},
+        tick style={black},
+        label style={font=\small},
+        tick label style={font=\small},
+        legend style={
+            at={(1.03,0.5)},
+            anchor=west,
+            font=\small,
+            draw=black,
+            fill=white,
+            rounded corners=0pt,
+            cells={anchor=west},
+            row sep=2pt
+        },
+        clip=false,
+    ]
+
+    % Serie A
+    \addplot[color=black!45, line width=1pt, mark=x, mark size=3pt]
+        coordinates {(1,2) (2,3) (3,3.5) (4,4) (5,4.2)};
+    \addlegendentry{Serie A}
+
+    % Serie B
+    \addplot[color=black!80, line width=1pt, mark=diamond*, mark size=3pt]
+        coordinates {(1,2) (2,4) (3,5.5) (4,6.8) (5,7.5)};
+    \addlegendentry{Serie B}
+
+    % Serie C
+    \addplot[color=black, line width=1pt, dashed, mark=square*,
+             mark options={solid}, mark size=3pt]
+        coordinates {(1,2) (2,4.5) (3,7) (4,9) (5,11)};
+    \addlegendentry{Serie C}
+
+    \end{axis}
+\end{tikzpicture}

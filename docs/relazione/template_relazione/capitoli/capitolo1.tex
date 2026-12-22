@@ -1,0 +1,64 @@
+% =====================================================================
+%  Capitolo 1 - Testo, citazioni e riquadri (dimostrativo)
+% ---------------------------------------------------------------------
+%  Stato: segnaposto, da sostituire con il primo capitolo definitivo.
+% =====================================================================
+
+\chapter{Testo, citazioni e riquadri}
+\label{cap:testo}
+
+Ogni capitolo si apre con un breve paragrafo che ne anticipa il contenuto e lo collega a quello precedente. Questo capitolo mostra gli elementi del testo corrente, cioè evidenziazioni, citazioni, note, riquadri, formule ed elenchi; il Capitolo~\ref{cap:oggetti} raccoglie invece figure, tabelle e listati. Il testo è segnaposto: descrive le convenzioni di stile e va sostituito per intero.
+% Fonte: qui va indicata la fonte del paragrafo, con pagina o sezione (es. Autore, §2.1, p. 10)
+
+% =====================================================================
+\section{Il testo corrente}
+\label{sec:testo-corrente}
+% =====================================================================
+
+Il testo è scritto in forma impersonale e procede per paragrafi distesi, ciascuno dedicato a un'idea. Un concetto importante è in \textbf{grassetto} alla prima occorrenza, seguito quando serve dal termine originale in corsivo tra parentesi, come nel caso della \textbf{tolleranza ai guasti} (\textit{fault tolerance}); nelle occorrenze successive torna in tondo. Gli acronimi sono sciolti la prima volta che compaiono, per esempio \textit{Database Management System} (DBMS), mentre nomi di funzioni, comandi e parametri usano il carattere a spaziatura fissa, come \texttt{get(key)}.
+% Fonte: Autore, Titolo, p. 12 (definizione); p. 15 (terminologia)
+Le citazioni precedono il punto e sono unite alla parola con uno spazio indivisibile~\cite{cognome_2020_libro}. Quando gli autori fanno parte della frase, il riferimento segue il loro nome: Cognome et al.~\cite{cognome_2021_articolo} propongono, per esempio, una classificazione alternativa. Una precisazione utile ma non indispensabile va in nota a piè di pagina.\footnote{\textbf{Nota.} Le note sono brevi, si aprono con il termine a cui si riferiscono quando lo definiscono e possono contenere citazioni~\cite{cognome_2020_libro}.}
+% Fonte: Autore et al., §3, pp. 4-5
+
+\subsection{Una sottosezione}
+\label{sec:sottosezione}
+
+Le sottosezioni dividono una sezione in casi o aspetti distinti e compaiono nell'indice; non si scende oltre questo livello. I richiami interni sono sempre preceduti dal nome dell'elemento con l'iniziale maiuscola, come Sezione~\ref{sec:riquadri} o Tabella~\ref{tab:semplice}.
+% Fonte: elaborazione dell'autore
+
+% =====================================================================
+\section{Riquadri e formule}
+\label{sec:riquadri}
+% =====================================================================
+
+Le definizioni formali e i pochi risultati su cui si regge il capitolo sono messi in evidenza in un riquadro, introdotto dal testo che lo precede e commentato subito dopo.
+
+\begin{definizione}[Titolo della definizione]
+Un sistema con $N$ repliche soddisfa la proprietà se ogni lettura coinvolge almeno $R$ repliche, ogni scrittura almeno $W$ e vale la condizione
+\[
+R + W > N .
+\]
+In tal caso ogni insieme di lettura ha \textbf{almeno un elemento in comune} con ogni insieme di scrittura.
+\end{definizione}
+% Fonte: Autore, §4.2, p. 31 (definizione)
+
+Le formule fuori dal riquadro sono centrate e non numerate; più espressioni affini si allineano con l'ambiente \texttt{gather*}:
+\begin{gather*}
+S = \{s_1, s_2, \dots, s_n\} \qquad \bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i \\
+f(x) = 3{,}5 \cdot x + \lfloor n/2 \rfloor
+\end{gather*}
+I decimali seguono l'uso italiano, con la virgola.
+% Fonte: elaborazione dell'autore
+
+% =====================================================================
+\section{Elenchi}
+\label{sec:elenchi}
+% =====================================================================
+
+Gli elenchi sono rari e riservati a voci davvero parallele. Ogni voce si apre con il termine in grassetto e termina con un punto e virgola, l'ultima con il punto:
+\begin{itemize}
+\item \textbf{Prima voce}: spiegazione in una sola frase, che può occupare più di una riga e riprendere un termine straniero (\textit{term});
+\item \textbf{Seconda voce}: stessa costruzione della precedente, così che l'elenco si legga in modo uniforme;
+\item \textbf{Terza voce}: chiusura dell'elenco con il punto.
+\end{itemize}
+Dopo l'elenco il discorso riprende senza lasciare una riga vuota nel sorgente, e il paragrafo prosegue quindi senza rientro.

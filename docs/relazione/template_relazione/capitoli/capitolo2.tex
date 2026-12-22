@@ -1,0 +1,118 @@
+% =====================================================================
+%  Capitolo 2 - Figure, tabelle e listati (dimostrativo)
+% ---------------------------------------------------------------------
+%  Stato: segnaposto, da sostituire con il capitolo definitivo.
+%  Le figure sono in figure/, una per file.
+% =====================================================================
+
+\chapter{Figure, tabelle e listati}
+\label{cap:oggetti}
+
+Il Capitolo~\ref{cap:testo} ha mostrato gli elementi del testo; questo raccoglie gli oggetti che lo accompagnano. Figure e tabelle sono collocate nel punto in cui vengono citate, sono sempre richiamate nel testo prima di comparire e hanno una didascalia breve, chiusa dal punto.
+
+% =====================================================================
+\section{Figure}
+\label{sec:figure}
+% =====================================================================
+
+Gli schemi sono disegnati in TikZ, con caratteri piccoli, riquadri dagli angoli appena arrotondati e una palette in cui ogni colore ha un significato fisso. La Figura~\ref{fig:sequenza} mostra un diagramma di sequenza: il \textbf{blu} indica i messaggi del client, l'\textbf{arancione} la comunicazione interna al sistema, il \textbf{rosso} guasti e anomalie, il \textbf{verde} gli esiti corretti, il \textbf{grigio} note e linee di vita. Le varianti affiancate sono indicate con (a) e (b), richiamate anche nella didascalia.
+% Fonte: elaborazione dell'autore
+
+\begin{figure}[H]
+    \centering
+    \input{figure/fig-sequenza}
+    \caption{Diagramma di sequenza: esecuzione corretta (a) e guasto della replica (b).}
+    \label{fig:sequenza}
+\end{figure}
+
+Gli schemi di architettura (Figura~\ref{fig:architettura}) usano gli stessi colori; un bordo tratteggiato raggruppa i componenti che appartengono allo stesso livello. Se una figura risulta piccola o troppo larga, la si adatta con \texttt{\textbackslash scalebox}, con fattori tra 0,9 e 1,25.
+% Fonte: elaborazione dell'autore
+
+\begin{figure}[H]
+    \centering
+    \scalebox{1.1}{\input{figure/fig-architettura}}
+    \caption[Schema di un'architettura a livelli.]{Schema di un'architettura a livelli. Adattata da~\cite{cognome_2022_conferenza}.}
+    \label{fig:architettura}
+\end{figure}
+
+I grafici sono in scala di grigi e distinguono le serie con il marcatore e con l'intensità del tratto, così da restare leggibili anche in stampa (Figura~\ref{fig:grafico}).
+% Fonte: dati fittizi, solo dimostrativi
+
+\begin{figure}[H]
+    \centering
+    \scalebox{0.9}{\input{figure/fig-grafico}}
+    \caption{Grafico a linee con legenda esterna (dati fittizi).}
+    \label{fig:grafico}
+\end{figure}
+
+% Immagine esterna (PNG o PDF nella cartella images/):
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.7\textwidth]{images/nome-file.png}
+%     \caption[Didascalia breve.]{Didascalia breve~\cite{chiave}.}
+%     \label{fig:nome}
+% \end{figure}
+
+% =====================================================================
+\section{Tabelle}
+\label{sec:tabelle}
+% =====================================================================
+
+Le tabelle hanno la didascalia in alto, intestazioni in grassetto e soli filetti orizzontali. La Tabella~\ref{tab:semplice} è il caso più semplice, con una colonna di testo e colonne centrate.
+
+\begin{table}[H]
+    \centering
+    \caption{Tabella semplice con valori brevi.}
+    \label{tab:semplice}
+    % Fonte: Autore, p. 6
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth} >{\centering\arraybackslash}p{0.17\textwidth} >{\centering\arraybackslash}p{0.17\textwidth} >{\centering\arraybackslash}p{0.12\textwidth}}
+        \toprule
+        \textbf{Sistema} & \textbf{Prima proprietà} & \textbf{Seconda proprietà} & \textbf{Classe} \\
+        \midrule
+        Sistema A & sì & no & X \\
+        Sistema B, Sistema C & no & sì & Y \\
+        Sistema D & sì & sì & X/Y \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Quando le celle contengono frasi il corpo è ridotto e le colonne sono allineate a sinistra, come nella Tabella~\ref{tab:testuale}; la larghezza complessiva delle colonne resta intorno a \texttt{0.88\textbackslash textwidth}.
+
+\begin{table}[H]
+    \centering
+    \caption{Tabella di confronto con celle testuali.}
+    \label{tab:testuale}
+    % Fonte: Autore, §4, p. 5 (Tab. 1); colonna "Sezione" aggiunta dall'autore
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\centering\arraybackslash}p{0.1\textwidth}}
+        \toprule
+        \textbf{Problema} & \textbf{Tecnica} & \textbf{Vantaggio} & \textbf{Sezione} \\
+        \midrule
+        Primo problema & \textit{technique name} & frase breve, senza maiuscola iniziale e senza punto finale & \ref{sec:figure} \\
+        Secondo problema, descritto su più righe & tecnica italiana con \textit{term} & testo più lungo, che va a capo all'interno della colonna senza essere giustificato & \ref{sec:tabelle} \\
+        Terzo problema & tecnica generica & valore non applicabile indicato con due trattini & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Listati}
+\label{sec:listati}
+% =====================================================================
+
+Il codice è riportato in riquadri con fondo grigio chiaro e righe numerate, con la didascalia in basso (Listato~\ref{lst:esempio}). Lo stile di base è comune a tutti i linguaggi; per ciascun linguaggio si definisce nel preambolo uno stile derivato con le proprie parole chiave~\cite{ente_documentazione}.
+
+\begin{lstlisting}[style=stileCQL, caption={Esempio di listato con lo stile derivato da SQL.}, label={lst:esempio}]
+-- Le lettere accentate nei commenti sono ammesse: perché, più, è
+CREATE TABLE ordini (
+    id      INT PRIMARY KEY,
+    cliente VARCHAR(50),
+    stato   VARCHAR(20)
+);
+
+SELECT cliente, COUNT(*) FROM ordini
+WHERE stato = 'spedito'
+GROUP BY cliente;
+\end{lstlisting}

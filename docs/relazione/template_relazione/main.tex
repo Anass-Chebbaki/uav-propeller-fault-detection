@@ -1,0 +1,269 @@
+% =====================================================================
+%  TEMPLATE PER RELAZIONI E TESINE
+%  Università Politecnica delle Marche
+% =====================================================================
+%  Compilazione: pdflatex -> bibtex -> pdflatex -> pdflatex
+%
+%  STRUTTURA DEI FILE
+%    main.tex          preambolo, dati del frontespizio, elenco capitoli
+%    capitoli/         un file per capitolo (capitolo1.tex, ...)
+%    figure/           una figura TikZ/pgfplots per file (fig-nome.tex)
+%    images/           logo e immagini PNG/PDF
+%    bibl.bib          bibliografia BibTeX
+%
+%  COME USARLO PER UN NUOVO DOCUMENTO
+%    1. compilare i dati del frontespizio qui sotto;
+%    2. sostituire i capitoli dimostrativi e aggiornare gli \input;
+%    3. sostituire le voci segnaposto di bibl.bib e le figure di esempio;
+%    4. non modificare il preambolo, se non per aggiungere ciò che manca.
+%
+%  CONVENZIONI
+%    Testo      italiano, forma impersonale, paragrafi distesi; elenchi
+%               solo quando servono davvero.
+%    Termini    \textbf per un concetto chiave alla prima occorrenza;
+%               \textit per il termine straniero, di solito tra parentesi
+%               dopo quello italiano; \texttt per codice e comandi.
+%    Citazioni  ~\cite{chiave} prima del punto; chiavi nella forma
+%               cognome_anno_argomento.
+%    Fonti      dopo ogni paragrafo un commento "% Fonte: ..." con pagina
+%               o sezione precisa (non compare nel PDF).
+%    Etichette  cap: capitoli, sec: sezioni e sottosezioni, fig: figure,
+%               tab: tabelle, lst: listati; richiami con ~\ref preceduto
+%               da Capitolo, Sezione, Figura, Tabella, Listato.
+%    Figure     [H], centrate, didascalia SOTTO e con punto finale; se la
+%               didascalia contiene \cite usare \caption[breve]{estesa}.
+%    Tabelle    [H], didascalia SOPRA, solo filetti booktabs, nessuna
+%               linea verticale, \arraystretch 1.25, \small se fitte.
+%    Formule    \[ ... \] non numerate; decimali con {,}: 3{,}5.
+%    Riquadri   ambiente "definizione" solo per definizioni e risultati
+%               centrali (nell'originale circa uno ogni sette pagine).
+%    Colori nelle figure
+%               custom_blue    client, richieste, elementi principali
+%               custom_orange  comunicazione e coordinamento interni
+%               custom_red     guasti, conflitti, anomalie
+%               custom_green   esiti corretti
+%               custom_gray    linee di vita, note, elementi secondari
+% =====================================================================
+
+% Come nell'originale il foglio e' quello predefinito di LaTeX (Letter,
+% 21,6 x 27,9 cm). Per l'A4 usare: \documentclass[11pt,a4paper]{report}
+\documentclass[11pt]{report}
+
+% ---------- Lingua e codifica ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+
+% ---------- Geometria pagina ----------
+\usepackage[margin=1.2in]{geometry}
+
+% ---------- Pacchetti generali ----------
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{threeparttable}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{inconsolata}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ---------- Listings (codice sorgente) ----------
+\usepackage{listings}
+
+% ---------- TikZ + librerie ----------
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, calc, arrows.meta, decorations.pathreplacing}
+
+% ---------- Tcolorbox (riquadri di sintesi) ----------
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+% =====================================================================
+%  Palette colori personalizzata
+% =====================================================================
+\definecolor{custom_green}{RGB}{34, 139, 34}
+\definecolor{custom_purple}{RGB}{102, 51, 153}
+\definecolor{custom_blue}{RGB}{30, 90, 180}
+\definecolor{custom_orange}{RGB}{220, 110, 30}
+\definecolor{custom_red}{RGB}{180, 40, 40}
+\definecolor{custom_gray}{RGB}{90, 90, 90}
+\definecolor{custom_lightgray}{RGB}{245, 245, 245}
+\definecolor{custom_lightblue}{RGB}{220, 235, 250}
+\definecolor{custom_boxborder}{RGB}{30, 90, 180}
+
+%=====================================================================
+%  PALETTE COLORI - Tema "Strati della Terra"
+% =====================================================================
+\definecolor{magma}{RGB}{178,34,34}        % rosso magma (nucleo)
+\definecolor{mantello}{RGB}{217,95,14}     % arancio mantello
+\definecolor{crosta}{RGB}{166,118,29}      % ocra crosta
+\definecolor{oceano}{RGB}{31,79,131}       % blu oceano profondo
+\definecolor{cielo}{RGB}{102,153,204}      % azzurro chiaro
+\definecolor{grigioscuro}{RGB}{60,60,60}
+\definecolor{grigiochiaro}{RGB}{245,245,240}
+
+% =====================================================================
+%  Riquadro "definizione": fondo grigio chiaro, bordo ed etichetta blu
+%  Uso: definizioni formali e concetti chiave
+%  \begin{definizione}[Titolo] ... \end{definizione}
+% =====================================================================
+\newtcolorbox{definizione}[1][Definizione]{
+  enhanced,
+  colback=grigiochiaro,
+  colframe=oceano,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=10pt,
+  bottom=6pt,
+  after skip=10pt,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  attach boxed title to top left={xshift=10pt,yshift=-\tcboxedtitleheight/2},
+  boxed title style={
+    colback=oceano,
+    colframe=oceano,
+    arc=2pt,
+    boxrule=1pt,
+  },
+  title={#1},
+}
+
+% =====================================================================
+%  Stili listings
+% =====================================================================
+
+% Nome dei listati in italiano (babel non lo traduce)
+\renewcommand{\lstlistingname}{Listato}
+\renewcommand{\lstlistlistingname}{Elenco dei listati}
+
+% Stile comune di base
+\lstdefinestyle{stileBase}{
+    backgroundcolor=\color{custom_lightgray},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=8pt,
+    numberstyle=\tiny\color{custom_gray},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{custom_gray!50},
+    xleftmargin=20pt,
+    xrightmargin=3.4pt,
+    framexleftmargin=16.6pt,
+    % Lettere accentate nei listati (con pdfLaTeX non sono gestite da sole)
+    extendedchars=true,
+    literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+             {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+}
+
+% --- Stile CQL (Cassandra Query Language) ---
+% Modello per altri linguaggi: copiare lo stile, cambiare "language" e,
+% se serve, aggiungere parole chiave con "morekeywords"
+\lstdefinestyle{stileCQL}{
+    style=stileBase,
+    language=SQL,
+    keywordstyle=\color{custom_blue}\bfseries,
+    commentstyle=\color{custom_green}\itshape,
+    stringstyle=\color{custom_orange},
+    morekeywords={
+        KEYSPACE, CONSISTENCY, REPLICATION, USING, TTL,
+        ONE, TWO, THREE, QUORUM, ALL, ANY,
+        LOCAL_ONE, LOCAL_QUORUM, EACH_QUORUM, SERIAL, LOCAL_SERIAL
+    }
+}
+
+% Stile di default
+\lstset{style=stileBase}
+
+% =====================================================================
+%  Configurazione titoli capitoli (stile compatto, senza "Capitolo")
+% =====================================================================
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries}
+  {\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+% =====================================================================
+%  Dati del documento (compilare qui)
+% =====================================================================
+\newcommand{\ateneo}{Università Politecnica delle Marche}
+\newcommand{\corsoDiLaurea}{Ingegneria Informatica e dell'Automazione}
+\newcommand{\titolo}{Titolo della Relazione}
+\newcommand{\insegnamento}{Nome dell'Insegnamento}
+\newcommand{\annoAccademico}{20XX-20XX}
+\newcommand{\studente}{Anass Chebbaki}
+\newcommand{\matricola}{1124883}
+\newcommand{\etichettaDocente}{Docente:}
+\newcommand{\docente}{Prof. Nome Cognome}
+
+\begin{document}
+
+% =====================================================================
+%  Frontespizio
+% =====================================================================
+\begin{titlepage}
+\begin{center}
+\LARGE {\scshape{\ateneo}}\\[0.5cm]
+\Large {\scshape{\corsoDiLaurea}}\\[0.7cm]
+\linespread{1}
+\huge {\bfseries \titolo}\\[0.9cm]
+\linespread{1}
+\includegraphics[width=5cm]{images/logo_univpm.png}\\[0.5cm]
+\linespread{1.2}
+
+\Large {\scshape{\insegnamento}} \\[0.3cm]
+\Large {Anno accademico \annoAccademico \\[0.8cm]}
+\begin{minipage}[t]{0.6\textwidth}
+\vspace{2cm}
+{\Large \textbf{Studente:}}\\[4pt]
+{\large \studente}\\
+{\large Matricola: \matricola}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.35\textwidth}
+\vspace{2cm}
+{\Large \textbf{\etichettaDocente}}\\[4pt]
+{\large \docente}
+\end{minipage}
+
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+%  Indice
+% =====================================================================
+\tableofcontents
+\newpage
+
+\listoffigures
+\newpage
+
+% =====================================================================
+%  Capitoli
+% =====================================================================
+\input{capitoli/capitolo1}
+\input{capitoli/capitolo2}
+
+% =====================================================================
+%  Bibliografia (compaiono solo le voci citate, in ordine di citazione)
+% =====================================================================
+\bibliographystyle{ieeetr}
+\bibliography{bibl}
+
+\end{document}

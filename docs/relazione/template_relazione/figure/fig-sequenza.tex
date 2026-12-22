@@ -1,0 +1,58 @@
+% =====================================================================
+%  Figura: diagramma di sequenza (a) corretto e (b) con guasto
+%  Richiamata in capitoli/capitolo2.tex (etichetta fig:sequenza)
+%  Fonte: figura dimostrativa del template
+% =====================================================================
+\begin{tikzpicture}[
+    font=\scriptsize,
+    head/.style={draw, thick, rounded corners=2pt, fill=custom_lightgray,
+        minimum width=1.4cm, minimum height=0.6cm, align=center, inner sep=2pt},
+    life/.style={draw=custom_gray, thick, dashed},
+    cmsg/.style={-{Stealth[length=2mm]}, thick, custom_blue},
+    rmsg/.style={-{Stealth[length=2mm]}, thick, custom_orange},
+    lab/.style={font=\scriptsize, sloped, above, inner sep=1pt},
+    note/.style={font=\tiny, align=center, text=custom_gray},
+    box/.style={font=\tiny, align=center, draw, thick, fill=white,
+        rounded corners=2pt, inner sep=2pt},
+    ok/.style={box, draw=custom_green, fill=custom_green!10},
+    err/.style={box, draw=custom_red, fill=custom_red!8},
+    tbrace/.style={decorate, decoration={brace, mirror, amplitude=4pt},
+        thick, custom_gray}
+]
+
+% ------------------------- (a) Esecuzione corretta -----------
+\node[font=\small\bfseries] at (2.3,0.9) {(a) Esecuzione corretta};
+\node[head] at (0,0)   {Client};
+\node[head] at (2.3,0) {$R_1$\\{\tiny locale}};
+\node[head] at (4.6,0) {$R_2$\\{\tiny remota}};
+\draw[life] (0,-0.4)   -- (0,-3.6);
+\draw[life] (2.3,-0.4) -- (2.3,-3.6);
+\draw[life] (4.6,-0.4) -- (4.6,-3.6);
+
+\draw[cmsg] (0,-0.9)    -- node[lab] {richiesta} (2.3,-1.1);
+\draw[rmsg] (2.3,-1.3)  -- node[lab] {modifica}  (4.6,-1.55);
+\node[ok] at (4.6,-1.9) {applicata};
+\draw[rmsg] (4.6,-2.2)  -- node[lab] {conferma}  (2.3,-2.45);
+\draw[cmsg] (2.3,-2.7)  -- node[lab] {ok}        (0,-2.9);
+
+\draw[tbrace] (-0.3,-0.9) -- (-0.3,-2.9)
+    node[midway, left=7pt, note] {tempo di\\risposta};
+
+% ------------------------- (b) Guasto ------------------------
+\begin{scope}[xshift=7.3cm]
+\node[font=\small\bfseries] at (2.3,0.9) {(b) Guasto della replica};
+\node[head] at (0,0)   {Client};
+\node[head] at (2.3,0) {$R_1$\\{\tiny locale}};
+\node[head] at (4.6,0) {$R_2$\\{\tiny remota}};
+\draw[life] (0,-0.4)   -- (0,-3.6);
+\draw[life] (2.3,-0.4) -- (2.3,-3.6);
+\draw[life] (4.6,-0.4) -- (4.6,-1.75);
+
+\draw[cmsg] (0,-0.9)    -- node[lab] {richiesta} (2.3,-1.1);
+\draw[rmsg] (2.3,-1.3)  -- node[lab] {modifica}  (4.6,-1.55);
+\node[err] at (4.6,-1.9) {guasto};
+\node[note] at (3.45,-2.3) {nessuna conferma};
+\draw[cmsg, custom_red] (2.3,-2.7) -- node[lab] {errore} (0,-2.9);
+\end{scope}
+
+\end{tikzpicture}

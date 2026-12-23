@@ -1,5 +1,5 @@
-% numeri.tex: valori copiati dai CSV di results/analisi_dataset (non modificare a mano).
-% Ogni macro riporta il file e la colonna da cui viene.
+% numeri.tex: valori copiati dai CSV di results/analisi_dataset e results/uniforma_datalog
+% (non modificare a mano). Ogni macro riporta il file e la colonna da cui viene.
 
 \newcommand{\IVoliRegistro}{\num{107}}% 7_indicatori.csv: voli_registro
 \newcommand{\IVoliHover}{\num{35}}% 7_indicatori.csv: voli_hover
@@ -14,8 +14,8 @@
 \newcommand{\IRapportoDichiarataPacchetti}{\num{1.0602}}% 7_indicatori.csv: rapporto_dichiarata_pacchetti
 \newcommand{\ICampioniPacchettoMin}{\num{8}}% 7_indicatori.csv: campioni_pacchetto_min
 \newcommand{\ICampioniPacchettoMax}{\num{8}}% 7_indicatori.csv: campioni_pacchetto_max
-\newcommand{\IPacchettiMancantiGyro}{\num{0.007}}% 7_indicatori.csv: pacchetti_mancanti_gyro
-\newcommand{\IPacchettiMancantiAcc}{\num{2.87}}% 7_indicatori.csv: pacchetti_mancanti_acc
+\newcommand{\IIntervalliConBucoGyro}{\num{0.007}}% 7_indicatori.csv: intervalli_con_buco_gyro
+\newcommand{\IIntervalliConBucoAcc}{\num{2.87}}% 7_indicatori.csv: intervalli_con_buco_acc
 \newcommand{\IPiccoSuRiferimentoPacchetti}{\num{1.001}}% 7_indicatori.csv: picco_su_riferimento_pacchetti
 \newcommand{\IPiccoSuRiferimentoDichiarata}{\num{1.062}}% 7_indicatori.csv: picco_su_riferimento_dichiarata
 \newcommand{\IFsPxQuattroGyro}{\num{9062}}% 7_indicatori.csv: fs_px4_gyro
@@ -50,7 +50,18 @@
 \newcommand{\IFsEscMax}{\num{70.4}}% 7_indicatori.csv: fs_esc_max
 \newcommand{\IParametriCostanti}{\num{1}}% 7_indicatori.csv: parametri_costanti
 
-\newcommand{\TabVoliSessione}{%% 1_voli_per_sessione.csv
+\newcommand{\UVoliUniformati}{\num{35}}% uniforma_datalog/2_indicatori.csv: voli_uniformati
+\newcommand{\UMancantiGyroMediana}{\num{1.73}}% uniforma_datalog/2_indicatori.csv: mancanti_gyro_mediana
+\newcommand{\UMancantiGyroMax}{\num{6.43}}% uniforma_datalog/2_indicatori.csv: mancanti_gyro_max
+\newcommand{\UMancantiAccMediana}{\num{4.43}}% uniforma_datalog/2_indicatori.csv: mancanti_acc_mediana
+\newcommand{\UMancantiAccMax}{\num{8.78}}% uniforma_datalog/2_indicatori.csv: mancanti_acc_max
+\newcommand{\URiempitiAccMediana}{\num{2.73}}% uniforma_datalog/2_indicatori.csv: riempiti_acc_mediana
+\newcommand{\UNanGyroHoverMediana}{\num{1.40}}% uniforma_datalog/2_indicatori.csv: nan_gyro_hover_mediana
+\newcommand{\UNanGyroHoverMax}{\num{7.62}}% uniforma_datalog/2_indicatori.csv: nan_gyro_hover_max
+\newcommand{\UMancantiGyroMin}{\num{0.04}}% uniforma_datalog/1_voli.csv: minimo di mancantiGyr
+\newcommand{\UMancantiAccMin}{\num{2.92}}% uniforma_datalog/1_voli.csv: minimo di mancantiAcc
+
+\newcommand{\TabVoliSessione}{% 1_voli_per_sessione.csv
 \begin{tabular}{lrrrl}\toprule
 Sessione & Sani & Pala al 5\,\% & Pala al 10\,\% & Vento [km/h] \\ \midrule
 2026-05-27 & 7 & 6 & 1 & non indicato \\
@@ -60,7 +71,7 @@ Sessione & Sani & Pala al 5\,\% & Pala al 10\,\% & Vento [km/h] \\ \midrule
 Totale & 9 & 7 & 19 & \\
 \bottomrule\end{tabular}}
 
-\newcommand{\TabMotori}{%% 1_motori_danneggiati.csv
+\newcommand{\TabMotori}{% 1_motori_danneggiati.csv
 \begin{tabular}{lrrrrrr}\toprule
 Sessione & M1 & M2 & M3 & M4 & M5 & M6 \\ \midrule
 2026-05-27 & 2 & 1 & 1 & 1 & 1 & 1 \\
@@ -68,7 +79,7 @@ Sessione & M1 & M2 & M3 & M4 & M5 & M6 \\ \midrule
 2026-06-12 & 2 & 3 & 2 & 3 & 2 & 2 \\
 \bottomrule\end{tabular}}
 
-\newcommand{\TabArmoniche}{%% 5_armoniche_per_sessione.csv
+\newcommand{\TabArmoniche}{% 5_armoniche_per_sessione.csv
 \begin{tabular}{llr rrr rrr r}\toprule
  & & & \multicolumn{3}{c}{$E_{1\times}$ [(rad/s)$^2$]} & \multicolumn{3}{c}{$E_{2\times}$ [(rad/s)$^2$]} & $R$ [dB] \\
 \cmidrule(lr){4-6}\cmidrule(lr){7-9}
@@ -83,7 +94,7 @@ Sessione & Classe & Voli & min & mediana & max & min & mediana & max & mediana \
 \bottomrule\end{tabular}}
 \newcommand{\ArmonicheConMinMax}{1}
 
-\newcommand{\TabFrequenze}{%% 6_frequenze_per_sessione.csv (mediane per sessione)
+\newcommand{\TabFrequenze}{% 6_frequenze_per_sessione.csv (mediane per sessione)
 \begin{tabular}{lrrrrrr}\toprule
 Sessione & Voli & \texttt{sensor\_} & \texttt{vehicle\_} & \texttt{actuator\_} & \texttt{esc\_} & FIFO \\
  & & \texttt{combined} & \texttt{attitude} & \texttt{motors} & \texttt{status} & giroscopio \\ \midrule
@@ -92,7 +103,7 @@ Sessione & Voli & \texttt{sensor\_} & \texttt{vehicle\_} & \texttt{actuator\_} &
 2026-06-12 & 14 & \num{143} & \num{143} & \num{881} & \num{70.4} & \num{7895.5} \\
 \bottomrule\end{tabular}}
 
-\newcommand{\TabParametri}{%% 6_parametri_per_sessione.csv
+\newcommand{\TabParametri}{% 6_parametri_per_sessione.csv
 \begin{tabular}{lrcccc}\toprule
 Sessione & Voli & \texttt{IMU\_GYRO\_CUTOFF} & \texttt{IMU\_ACCEL\_CUTOFF} & \texttt{IMU\_GYRO\_RATEMAX} & \texttt{SDLOG\_PROFILE} \\ \midrule
 2026-05-27 & 14 & \num{40} & \num{30} & \num{1000} & \num{857} \\
@@ -103,7 +114,7 @@ Sessione & Voli & \texttt{IMU\_GYRO\_CUTOFF} & \texttt{IMU\_ACCEL\_CUTOFF} & \te
 \newcommand{\ParAccCutoff}{\num{30}}% 6_parametri_per_sessione.csv: parAccCutoff
 \newcommand{\ParametriCostantiTesto}{sono uguali in tutti i voli}% 7_indicatori.csv: parametri_costanti
 
-\newcommand{\TabVoli}{%% 2_misure_per_volo.csv
+\newcommand{\TabVoli}{% 2_misure_per_volo.csv
 \begin{longtable}{llrlrrrrrr}\toprule
 Sessione & File & Cl. & Mot. & Hover [s] & $f_{1\times}$ [Hz] & $f_{\mathrm{rif}}$ [Hz] & $f_{1\times}/f_{\mathrm{rif}}$ & $E_{1\times}$ & $R$ [dB] \\ \midrule\endfirsthead
 \toprule Sessione & File & Cl. & Mot. & Hover [s] & $f_{1\times}$ [Hz] & $f_{\mathrm{rif}}$ [Hz] & $f_{1\times}/f_{\mathrm{rif}}$ & $E_{1\times}$ & $R$ [dB] \\ \midrule\endhead
@@ -155,7 +166,7 @@ Sessione & File & Cl. & Mot. & Hover [s] & $f_{1\times}$ [Hz] & $f_{\mathrm{rif}
 \newcommand{\PiccoDueMax}{\num{211}}% 2_misure_per_volo.csv: massimo di fPicco2x
 \newcommand{\PoliParametro}{\texttt{MOT\_POLE\_COUNT=14}}% 2_misure_per_volo.csv: poliParametro (valori distinti)
 \newcommand{\ImuFifo}{\texttt{2490386 = SPI bus 2 / indirizzo 0 / devtype 0x26}}% 2_misure_per_volo.csv: devGyroFifo (valori distinti: 1)
-\newcommand{\TabImuUsata}{%% 2_misure_per_volo.csv: devGyroSelezionato, voli per valore
+\newcommand{\TabImuUsata}{% 2_misure_per_volo.csv: devGyroSelezionato, voli per valore
 \begin{tabular}{lr}\toprule
 Giroscopio usato da PX4 (\texttt{device\_id} decodificato) & Voli \\ \midrule
 \texttt{2424858 = SPI bus 3 / indirizzo 0 / devtype 0x25} & 29 \\

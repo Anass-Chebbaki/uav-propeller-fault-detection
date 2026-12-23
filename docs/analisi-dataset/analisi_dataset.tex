@@ -1,5 +1,6 @@
 % Analisi del dataset: documento di lavoro per la revisione 1.
-% Numeri: numeri.tex, copiati dai CSV di results/analisi_dataset.
+% Numeri: numeri.tex, copiati dai CSV di results/analisi_dataset (e, per la
+% correzione sui campioni mancanti, di results/uniforma_datalog).
 % Figure: incluse da results/analisi_dataset con percorsi relativi.
 % Compilazione: pdflatex analisi_dataset.tex (due volte).
 \documentclass[11pt,a4paper]{article}
@@ -38,13 +39,13 @@
 \large Rilevamento di pale danneggiate dai log di volo di un esarotore}
 \author{Anass Chebbaki\\
 \small Manutenzione preventiva per la robotica e l'automazione intelligente, UNIVPM, a.a.\ 2026/27}
-\date{Documento di lavoro per la revisione 1 (22/12/2026)}
+\date{Documento di lavoro per la revisione del 4/01/2027 (aggiornato il 23/12/2026)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Il documento mette in ordine ciò che il dataset ha mostrato prima di costruire la pipeline di classificazione. Tutti i numeri delle misure vengono dalle tabelle e tutte le figure dalla cartella \tp{results/analisi_dataset}, prodotte dallo script \tp{src/analisi_dataset.m} sui \IVoliAnalizzati{} voli di hover. Per ogni argomento si dice che cosa si è misurato e come, che cosa è risultato, quale scelta ne deriva per la pipeline e, dove viene naturale, il collegamento al corso. Le affermazioni sono marcate come \fatto{} (verificato sui dati), \ipotesi{} (da verificare) o \domanda{} (da portare al prof).
+\noindent Il documento mette in ordine ciò che il dataset ha mostrato prima di costruire la pipeline di classificazione. Tutti i numeri delle misure vengono dalle tabelle e tutte le figure dalla cartella \tp{results/analisi_dataset}, prodotte dallo script \tp{src/analisi_dataset.m} sui \IVoliAnalizzati{} voli di hover. Fa eccezione la correzione sui campioni mancanti della sezione~\ref{sec:mancanti}, che usa la misura di \tp{src/uniforma_datalog.m} (\tp{results/uniforma_datalog}). Per ogni argomento si dice che cosa si è misurato e come, che cosa è risultato, quale scelta ne deriva per la pipeline e, dove viene naturale, il collegamento al corso. Le affermazioni sono marcate come \fatto{} (verificato sui dati), \ipotesi{} (da verificare) o \domanda{} (da portare al prof).
 \end{abstract}
 
 \tableofcontents
@@ -180,13 +181,14 @@ Il Pixhawk 6X ha tre IMU, e nel log ci sono topic che si riferiscono a IMU diver
 
 \voce{Scelta.} Le feature di vibrazione si calcolano solo dai FIFO, che vengono dalla stessa IMU in tutti i voli.
 
-\section{L'accelerometro: pacchetti mancanti e scala}
+\section{Pacchetti mancanti e scala dell'accelerometro}\label{sec:mancanti}
 
 \voce{Che cosa si è misurato.} Gli stessi intervalli tra pacchetti della sezione~\ref{sec:basetempi}, e il campo \tp{scale} di ogni pacchetto, il fattore che trasforma i valori interi registrati in m/s$^2$.
 
 \voce{Risultato.}
 \begin{itemize}
-\item Mancano in media il \IPacchettiMancantiAcc\,\% dei pacchetti dell'accelerometro, contro il \IPacchettiMancantiGyro\,\% di quelli del giroscopio (figura~\ref{fig:intervalli}). \fatto
+\item Gli intervalli tra pacchetti consecutivi che contengono un buco (oltre 1,5 volte l'intervallo mediano) sono il \IIntervalliConBucoAcc\,\% dei pacchetti nell'accelerometro e il \IIntervalliConBucoGyro\,\% nel giroscopio, in media sui voli (figura~\ref{fig:intervalli}). \fatto{} Questa misura conta i buchi, non i pacchetti persi: un'interruzione del log che toglie centinaia di pacchetti vale un buco solo. Nell'accelerometro quasi tutti i buchi sono di un pacchetto (il secondo gruppo della figura, al doppio dell'intervallo), nel giroscopio i pochi buchi sono interruzioni lunghe.
+\item \emph{Correzione rispetto alla prima versione del documento}, che presentava i due numeri precedenti come quota di pacchetti mancanti. I campioni mancanti, misurati contando i pacchetti persi dal tempo trascorso tra un pacchetto e il successivo, sono il \UMancantiGyroMediana\,\% nel giroscopio in mediana sui \UVoliUniformati{} voli (da \UMancantiGyroMin{} a \UMancantiGyroMax\,\%) e il \UMancantiAccMediana\,\% nell'accelerometro (da \UMancantiAccMin{} a \UMancantiAccMax\,\%), sull'intero log. Nella finestra di hover manca in mediana l'\UNanGyroHoverMediana\,\% degli istanti, al massimo il \UNanGyroHoverMax\,\%. La differenza tra i due sensori sono i pacchetti singoli persi dall'accelerometro; il resto sono le interruzioni del log, che tolgono dati a tutti i topic nello stesso momento. \fatto
 \item Il campo \tp{scale} assume due valori che si alternano da un pacchetto all'altro. Nel tratto di hover usa la scala più ampia il \IQuotaScalaAmpia\,\% dei pacchetti, in mediana sui voli. \fatto
 \item La scelta della scala non segue l'intensità delle vibrazioni: nel volo della figura~\ref{fig:scala}, prima del decollo e con vibrazioni basse, quasi tutti i pacchetti usano la scala ampia. L'idea che PX4 scelga la scala per evitare di saturare i valori interi non basta a spiegarlo. \ipotesi
 \end{itemize}
@@ -198,7 +200,7 @@ Il Pixhawk 6X ha tre IMU, e nel log ci sono topic che si riferiscono a IMU diver
 \label{fig:scala}
 \end{figure}
 
-\voce{Scelta.} La scala si applica pacchetto per pacchetto. I buchi si gestiscono come buchi: i pacchetti dopo un buco non si incollano a quelli prima, perché sposterebbero in avanti tutti i tempi successivi.
+\voce{Scelta.} La scala si applica pacchetto per pacchetto. I buchi si gestiscono come buchi: i pacchetti dopo un buco non si incollano a quelli prima, perché sposterebbero in avanti tutti i tempi successivi. Le finestre su cui si calcoleranno le feature dovranno escludere i tratti senza dati, che nell'hover arrivano a qualche secondo per volo.
 
 \section{Vibrazioni e giri dei motori}\label{sec:rotori}
 
@@ -320,7 +322,7 @@ La banda del $\pm 10\,\%$ contiene le righe di tutti e sei i motori, che girano 
 \item I \IVoliHover{} voli di hover sono sbilanciati tra sessioni: la sessione è il primo fattore di confondimento da controllare.
 \item I FIFO vanno trattati a \IFsPacchettiMediana~Hz, non agli \IFsDichiarata~Hz dichiarati: lo confermano sia \tp{vehicle_angular_velocity} sia la stima di PX4 per la stessa IMU.
 \item I FIFO vengono dalla stessa IMU in tutti i voli; PX4 per il controllo usa spesso un'altra IMU.
-\item All'accelerometro manca circa il 3\,\% dei pacchetti e la scala cambia da un pacchetto all'altro.
+\item Ai FIFO mancano campioni per le interruzioni del log (giroscopio: \UMancantiGyroMediana\,\% in mediana) e, nell'accelerometro, anche per pacchetti singoli persi (\UMancantiAccMediana\,\% in mediana); la scala dell'accelerometro cambia da un pacchetto all'altro.
 \item La vibrazione dominante è alla prima armonica dei rotori, in tutti i voli, e cresce con il danno; la seconda non cresce.
 \item Il picco dominante sta a circa \IRapportoPiccoRpm{} volte gli RPM/60 registrati.
 \item Al 5\,\% l'energia totale della 1$\times$ non distingue i voli danneggiati da quelli sani nella stessa sessione.
@@ -345,7 +347,7 @@ La banda del $\pm 10\,\%$ contiene le righe di tutti e sei i motori, che girano 
 \item Con lo sbilanciamento tra sessioni, è accettabile usare il 12/06 come test esterno?
 \item La ``frequenza propria'' è la differenza tra frequenza dichiarata ed effettiva dei FIFO?
 \item La seconda armonica del paper vale anche per questo drone, dove domina la prima?
-\item Con il ridimensionamento, i classificatori si possono portare già alla revisione 2?
+\item La consegna prevede quattro revisioni: con il rinvio, va bene portare insieme uniformazione, feature e classificatori alla revisione del 4/01? Quando vanno consegnate la relazione e fatta la presentazione finale?
 \item I ``sensori aggiuntivi per il segnale RPM'' della consegna sono la telemetria degli ESC o un sensore separato?
 \end{enumerate}
 
@@ -358,7 +360,7 @@ La banda del $\pm 10\,\%$ contiene le righe di tutti e sei i motori, che girano 
 \item Validazione per volo, con una sessione lasciata fuori e il test di predizione della sessione.
 \end{enumerate}
 
-\voce{Prossimo passo.} La consegna chiede per la revisione 1 il datalog uniformato in frequenza di campionamento. I segnali da portare su una base dei tempi comune sono i FIFO (circa \IFsPacchettiMediana~Hz, con buchi), gli RPM degli ESC (circa \IFsEscMax~Hz) e i comandi ai motori. La proposta è una griglia comune a 1~kHz: conserva fino a 500~Hz, cioè la 1$\times$, la 2$\times$ e la 3$\times$, purché prima di sottocampionare i FIFO si applichi un filtro passa basso anti-aliasing (slide 20, p.~12).
+\voce{Passo successivo.} La consegna chiede per la revisione 1 il datalog uniformato in frequenza di campionamento. I segnali da portare su una base dei tempi comune sono i FIFO (circa \IFsPacchettiMediana~Hz, con buchi), gli RPM degli ESC (circa \IFsEscMax~Hz) e i comandi ai motori. La scelta è una griglia comune a 1~kHz: conserva fino a 500~Hz, cioè la 1$\times$, la 2$\times$ e la 3$\times$, purché prima di sottocampionare i FIFO si applichi un filtro passa basso anti-aliasing (slide 20, p.~12). L'uniformazione è fatta da \tp{src/uniforma_datalog.m}; metodo e controlli sono descritti nella presentazione della revisione.
 
 \appendix
 \section{Misure per volo}\label{app:voli}

@@ -273,7 +273,10 @@ fprintf('Frequenza dai pacchetti, giroscopio: mediana %.1f Hz, da %.1f a %.1f Hz
 fprintf('Rapporto dichiarata / pacchetti: %.4f\n', fsDich / fsPac);
 fprintf('Campioni per pacchetto: giroscopio da %d a %d, accelerometro da %d a %d\n', ...
     min(w.campMinGyro), max(w.campMaxGyro), min(w.campMinAcc), max(w.campMaxAcc));
-fprintf('Pacchetti mancanti: giroscopio %.3f%%, accelerometro %.2f%% (media sui voli)\n', ...
+% Questi numeri contano i buchi, non i pacchetti persi: un'interruzione del log
+% di molti pacchetti vale un buco solo. I campioni mancanti si misurano in
+% uniforma_datalog.m, che conta i pacchetti persi dal tempo trascorso.
+fprintf('Intervalli con un buco, in %% dei pacchetti: giroscopio %.3f%%, accelerometro %.2f%% (media sui voli)\n', ...
     100 * mean(w.buchiGyro ./ w.pacchettiGyro), 100 * mean(w.buchiAcc ./ w.pacchettiAcc));
 rB = w.fPicco ./ w.fPiccoFiltrato;
 rA = w.fPiccoDichiarata ./ w.fPiccoFiltrato;
@@ -597,8 +600,8 @@ ind = {
     'base_tempi',    'rapporto_dichiarata_pacchetti', fsDich / fsPac,     '-',    'fattore di cui si spostano le frequenze usando la frequenza dichiarata'
     'base_tempi',    'campioni_pacchetto_min',        min(w.campMinGyro), 'campioni', 'campioni per pacchetto del giroscopio, minimo'
     'base_tempi',    'campioni_pacchetto_max',        max(w.campMaxGyro), 'campioni', 'campioni per pacchetto del giroscopio, massimo'
-    'base_tempi',    'pacchetti_mancanti_gyro',       quotaGyro,          '%',    'pacchetti del giroscopio mancanti, media sui voli'
-    'base_tempi',    'pacchetti_mancanti_acc',        quotaAcc,           '%',    'pacchetti dell''accelerometro mancanti, media sui voli'
+    'base_tempi',    'intervalli_con_buco_gyro',      quotaGyro,          '%',    'intervalli tra pacchetti del giroscopio con un buco, in % dei pacchetti, media sui voli: conta i buchi, non i pacchetti persi (campioni mancanti: uniforma_datalog.m)'
+    'base_tempi',    'intervalli_con_buco_acc',       quotaAcc,           '%',    'come sopra, accelerometro'
     'base_tempi',    'picco_su_riferimento_pacchetti', median(rB, 'omitnan'), '-', 'picco FIFO (frequenza dai pacchetti) / picco di vehicle_angular_velocity, mediana'
     'base_tempi',    'picco_su_riferimento_dichiarata', median(rA, 'omitnan'), '-', 'picco FIFO (frequenza dichiarata) / picco di vehicle_angular_velocity, mediana'
     'base_tempi',    'fs_px4_gyro',                   median(w.rawRateGyroPx4, 'omitnan'), 'Hz', 'gyro_raw_rate_hz dell''istanza 0 di vehicle_imu_status, mediana'

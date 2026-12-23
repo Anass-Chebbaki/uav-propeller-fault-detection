@@ -1,0 +1,11 @@
+variabile,unita,descrizione
+"Time",s,"istante della griglia comune, sull'orologio del controllore (tempo dall'accensione)"
+"gyr_x, gyr_y, gyr_z",rad/s,"velocità angolare dal giroscopio FIFO, filtrata sotto 400 Hz e ricampionata (assi come in sensor_gyro_fifo)"
+"acc_x, acc_y, acc_z",m/s^2,"accelerazione dall'accelerometro FIFO, filtrata sotto 400 Hz e ricampionata (assi come in sensor_accel_fifo)"
+"rpm_M1 ... rpm_M6",RPM,"giri dei motori come registrati dagli ESC (esc_rpm), interpolati linearmente"
+"corrente_M1 ... corrente_M6",A,"corrente di ogni ESC (esc_current), interpolata linearmente"
+"tensione_esc",V,"tensione media dei sei ESC (esc_voltage), interpolata linearmente"
+"cmd_M1 ... cmd_M6",-,"comando ai motori (actuator_motors, control 1-6), interpolato linearmente"
+"gyr_riempito",-,"vero se l'istante è vicino a un buco corto del giroscopio riempito per interpolazione"
+"acc_riempito",-,"vero se l'istante è vicino a un buco corto dell'accelerometro riempito per interpolazione"
+"NaN",-,"nelle colonne numeriche: dato mancante (interruzione del log o tratto ai bordi di un buco)"

@@ -4,6 +4,8 @@ raw_data/2026-05-26/
 
 # File di lavoro di MATLAB
 cache/
+processed_data/
+*.mldatx
 *.mat
 *.asv
 *.mlx.autosave

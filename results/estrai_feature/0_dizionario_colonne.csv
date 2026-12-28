@@ -1,0 +1,13 @@
+colonna,unita,descrizione
+"finestra, volo, sessione, classe, danno, motore",-,"come in results/crea_finestre/0_dizionario_colonne.csv"
+"gyr_<asse>_1x, gyr_<asse>_2x",(rad/s)^2,"energia del giroscopio nella banda 1x (75-135 Hz) o 2x (165-255 Hz)"
+"acc_<asse>_1x, acc_<asse>_2x",(m/s^2)^2,"energia dell'accelerometro nelle stesse bande"
+"giri_scarto",%,"scarto massimo dei giri di un motore dalla media dei tre con lo stesso verso"
+"cmd_scarto",%,"come sopra, comando inviato al motore"
+"resa_scarto",%,"come sopra, rapporto giri / comando"
+"danno_tutti",-,"AUC: voli danneggiati contro sani, tutte le sessioni (0.5 = non distingue)"
+"danno_27_05, danno_04_06",-,"come sopra, in una sola sessione"
+"danno5_27_05",-,"AUC: voli al 5% contro sani, sessione 27/05"
+"danno10_tutti",-,"AUC: voli al 10% contro sani, tutte le sessioni"
+"sessione_sani",-,"AUC: voli sani del 04/06 contro sani del 27/05 (lontana da 0.5 = riconosce la sessione)"
+"sessione_danno10",-,"AUC: voli al 10% del 12/06 contro quelli del 04/06"

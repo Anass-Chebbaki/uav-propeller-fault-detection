@@ -1,8 +1,8 @@
 %% uniforma_datalog.m
 % Uniformazione del datalog in frequenza di campionamento (revisione del 4/01/2027).
 %
-% Per ogni volo di hover lo script porta su una griglia comune a 1 kHz, con gli
-% stessi istanti per tutti i segnali:
+% Per ogni volo lo script porta su una griglia comune a 1 kHz, con gli stessi
+% istanti per tutti i segnali:
 %   - giroscopio e accelerometro grezzi (sensor_gyro_fifo, sensor_accel_fifo,
 %     circa 7895 campioni al secondo);
 %   - giri, corrente e tensione dei motori (esc_status, circa 60 aggiornamenti
@@ -38,7 +38,8 @@ end
 cfg.dati      = fullfile(cfg.root, 'raw_data');
 cfg.risultati = fullfile(cfg.root, 'results', 'uniforma_datalog');
 cfg.uscita    = fullfile(cfg.root, 'processed_data', 'uniforma_datalog');
-cfg.uso       = "nucleo_hover";          % voli su cui si sviluppa il metodo
+cfg.usoBase   = "nucleo_hover";          % voli su cui si è sviluppato il metodo: indicatori e figure sono su questi
+cfg.uso       = [cfg.usoBase "hover_payload" "traiettoria"];   % voli da uniformare
 cfg.esempi    = ["2026-05-27" "13_56_40.ulg";     % pale sane
                  "2026-05-27" "16_07_29.ulg"];    % pala di M1 danneggiata al 10%
 cfg.fs           = 1000;    % Hz, frequenza comune: Nyquist a 500 Hz, sopra 1x, 2x e 3x dei rotori (circa 100, 200, 300 Hz)
@@ -66,7 +67,10 @@ if ~isfolder(cfg.risultati), mkdir(cfg.risultati); end
 if ~isfolder(cfg.uscita), mkdir(cfg.uscita); end
 
 %% 1. Elenco dei voli
-% Stessi voli di analisi_dataset.m: uso_proposto = nucleo_hover nel registro.
+% I 35 hover di analisi_dataset.m (nucleo_hover) e, dal 29/12, gli hover con
+% payload e le traiettorie. Servono perché dopo il 27/05 gli hover a pale sane
+% sono solo 2 contro 19 danneggiati (sezione 4 di estrai_feature.m): il
+% classificatore potrebbe riconoscere la data al posto del danno.
 
 fileReg = fullfile(cfg.dati, 'registro_voli.csv');
 opts = detectImportOptions(fileReg, 'Delimiter', ',');
@@ -77,9 +81,11 @@ reg = readtable(fileReg, opts);
 for v = testo
     reg.(v)(ismissing(reg.(v))) = "";
 end
-hov = reg(reg.uso_proposto == cfg.uso, :);
+hov = reg(ismember(reg.uso_proposto, cfg.uso), :);
 fprintf('\n=== 1. Voli da uniformare ===\n');
-fprintf('Voli con uso_proposto = %s: %d\n', cfg.uso, height(hov));
+for v = cfg.uso
+    fprintf('Voli con uso_proposto = %s: %d\n', v, nnz(hov.uso_proposto == v));
+end
 if cfg.soloEsempi
     hov = hov(ismember(hov.sessione + "/" + hov.file, cfg.esempi(:, 1) + "/" + cfg.esempi(:, 2)), :);
     fprintf('Prova veloce: solo i %d voli di esempio.\n', height(hov));
@@ -153,7 +159,7 @@ for i = 1:nV
 end
 clear dati
 
-voli = [hov(:, {'sessione', 'file', 'classe_pct', 'motore_danneggiato'}), ...
+voli = [hov(:, {'sessione', 'file', 'uso_proposto', 'classe_pct', 'motore_danneggiato'}), ...
         struct2table(rmfield(vertcat(righe{:}), 'parametri'))];
 ok = voli.errore == "";
 if any(~ok)
@@ -168,6 +174,7 @@ bandaTesto = sprintf('%d e %d Hz', cfg.bandaControllo);
 dizionario = {
     'sessione',          '-',        'cartella della sessione'
     'file',              '-',        'nome del file .ulg'
+    'uso_proposto',      '-',        'tipo di volo nel registro: nucleo_hover, hover_payload o traiettoria'
     'classe_pct',        '%',        'danno della pala (0 = pale sane)'
     'motore_danneggiato','-',        'motore con la pala danneggiata (vuoto se sane)'
     'errore',            '-',        'messaggio di errore se il volo non è stato uniformato'
@@ -194,7 +201,7 @@ dizionario = {
     'nanAcc',            '%',        'come sopra, accelerometro'
     'nanEsc',            '%',        'istanti della griglia in cui manca il dato ESC di almeno un motore'
     'nanCmd',            '%',        'istanti della griglia in cui manca il comando di almeno un motore'
-    'inizioHover',       's',        'inizio della finestra di hover (stessa regola di analisi_dataset.m)'
+    'inizioHover',       's',        'inizio della finestra di hover (stessa regola di analisi_dataset.m); nelle traiettorie è la parte centrale del volo, che comprende la traiettoria'
     'fineHover',         's',        'fine della finestra di hover'
     'nanGyrHover',       '%',        'come nanGyr, nella finestra di hover'
     'nanAccHover',       '%',        'come nanAcc, nella finestra di hover'
@@ -233,9 +240,14 @@ fprintf('Datalog uniformati in %s (%d voli su %d).\n', cfg.uscita, nnz(ok), heig
 % spettri, prova sul riempimento dei buchi e coerenza delle etichette dei
 % motori. In fondo il confronto con le misure di analisi_dataset.m sugli stessi
 % voli: frequenza dai pacchetti e finestra di hover devono coincidere.
+% Il riepilogo è sui 35 hover di base; per gli altri voli si riportano i
+% controlli che dicono se il metodo funziona anche lì.
 
 fprintf('\n=== 3. Riepilogo ===\n');
-w = voli(ok, :);
+base = voli.uso_proposto == cfg.usoBase;
+w = voli(ok & base, :);
+altri = voli(ok & ~base, :);
+fprintf('Voli di base: %d\n', height(w));
 mezzoPacchetto = 0.5 * 8 ./ w.fsGyr * 1e6;      % us: oltre questo scarto un pacchetto sarebbe numerato male
 fprintf('Frequenza del sensore (orologio stimato), giroscopio: mediana %.2f Hz, da %.2f a %.2f Hz\n', ...
     median(w.fsGyr), min(w.fsGyr), max(w.fsGyr));
@@ -267,6 +279,12 @@ fprintf('Energia tra %s, uniformato / grezzo: giroscopio da %.3f a %.3f dB, acce
 fprintf('Errore dovuto al riempimento dei buchi (accelerometro): mediana %.1f dB, peggiore %.1f dB\n', ...
     median(w.provaErroreAcc, 'omitnan'), max(w.provaErroreAcc));
 
+if ~isempty(altri)
+    fprintf('Altri voli (payload e traiettorie): %d. Salto massimo tra pacchetti %.1f us; motori coerenti 6 su 6 in %d voli; energia uniformato / grezzo da %.3f a %.3f dB; riempimento dei buchi, caso peggiore %.1f dB\n', ...
+        height(altri), max([altri.saltoMaxGyr; altri.saltoMaxAcc]), nnz(altri.motoriCoerenti == 6), ...
+        min([altri.controlloGyr; altri.controlloAcc]), max([altri.controlloGyr; altri.controlloAcc]), max(altri.provaErroreAcc));
+end
+
 % Confronto con analisi_dataset.m
 diffFs = NaN;  diffHover = NaN;
 fileAn = fullfile(cfg.root, 'results', 'analisi_dataset', '2_misure_per_volo.csv');
@@ -294,7 +312,9 @@ title('Dati mancanti nella finestra di hover dopo l''uniformazione');
 salvaFigura(fig, cfg, '2_dati_mancanti_hover');
 
 ind = {
-    'voli',        'voli_uniformati',          nnz(ok),                         'voli', 'voli uniformati senza errori'
+    'voli',        'voli_uniformati',          height(w),                       'voli', 'voli di hover di base uniformati senza errori: gli indicatori sono su questi'
+    'voli',        'altri_voli_uniformati',    height(altri),                   'voli', 'voli con payload e traiettorie uniformati senza errori'
+    'voli',        'altri_voli_motori_coerenti', nnz(altri.motoriCoerenti == 6), 'voli', 'come voli_motori_coerenti, voli con payload e traiettorie'
     'orologio',    'fs_sensore_gyro_mediana',  median(w.fsGyr),                 'Hz',   'frequenza del giroscopio FIFO stimata con l''orologio del sensore, mediana sui voli'
     'orologio',    'fs_sensore_gyro_min',      min(w.fsGyr),                    'Hz',   'come sopra, minimo'
     'orologio',    'fs_sensore_gyro_max',      max(w.fsGyr),                    'Hz',   'come sopra, massimo'

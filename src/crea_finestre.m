@@ -1,7 +1,7 @@
 %% crea_finestre.m
 % Dal datalog uniformato alle finestre di hover (revisione del 4/01/2027).
 %
-% Lo script divide l'hover di ogni volo in finestre della stessa durata, senza
+% Lo script divide il tratto di volo in finestre della stessa durata, senza
 % dati mancanti: su ogni finestra si calcoleranno poi le feature. Sezioni:
 %   1. voli e tratti di hover uniformati;
 %   2. geometria e verso di rotazione dei motori, letti dai parametri del log;
@@ -35,7 +35,8 @@ cfg.ingresso  = fullfile(cfg.root, 'processed_data', 'uniforma_datalog');
 cfg.uscita    = fullfile(cfg.root, 'processed_data', 'crea_finestre');
 cfg.risultati = fullfile(cfg.root, 'results', 'crea_finestre');
 cfg.cache     = fullfile(cfg.root, 'cache');
-cfg.uso       = "nucleo_hover";          % stessi voli di analisi_dataset.m e uniforma_datalog.m
+cfg.uso       = ["nucleo_hover" "hover_payload" "traiettoria"];   % stessi voli di uniforma_datalog.m
+cfg.tipi      = ["hover" "payload" "traiettoria"];                % nomi brevi, nello stesso ordine
 cfg.esempi    = ["2026-05-27" "13_56_40.ulg";     % pale sane
                  "2026-05-27" "16_07_29.ulg"];    % pala di M1 danneggiata al 10%
 cfg.sessioneMista = "2026-05-27";        % sessione con più voli sani e danneggiati insieme (7 e 7)
@@ -56,6 +57,8 @@ if ~isfolder(cfg.cache), mkdir(cfg.cache); end
 % Un istante è valido se ci sono tutti i segnali che serviranno alle feature:
 % giroscopio, accelerometro, giri e comandi dei sei motori. Le interruzioni del
 % log e i tratti accanto ai buchi sono NaN, quindi non validi.
+% Negli hover (con o senza payload) il drone sta fermo in quota; nelle
+% traiettorie la finestra è la parte centrale del volo, con il drone che si muove.
 
 fileReg = fullfile(cfg.dati, 'registro_voli.csv');
 opts = detectImportOptions(fileReg, 'Delimiter', ',');
@@ -66,9 +69,20 @@ reg = readtable(fileReg, opts);
 for v = testo
     reg.(v)(ismissing(reg.(v))) = "";
 end
-hov = reg(reg.uso_proposto == cfg.uso, :);
-nV = height(hov);
+hov = reg(ismember(reg.uso_proposto, cfg.uso), :);
 nomeVolo = hov.sessione + "_" + erase(hov.file, ".ulg");
+manca = ~isfile(fullfile(cfg.ingresso, nomeVolo + ".mat"));
+if any(manca & hov.uso_proposto == cfg.uso(1))
+    error('Mancano dei voli di hover uniformati: eseguire prima uniforma_datalog.m.');
+elseif any(manca)
+    warning('Voli esclusi perché non uniformati: %s', strjoin(nomeVolo(manca)', ", "));
+    hov(manca, :) = [];
+    nomeVolo(manca) = [];
+end
+nV = height(hov);
+[~, k] = ismember(hov.uso_proposto, cfg.uso);
+tipo = cfg.tipi(k)';
+hover = tipo == "hover";
 etichette = cellstr(hov.sessione + " " + erase(hov.file, ".ulg"));
 sano = hov.classe_pct == 0;
 
@@ -82,9 +96,6 @@ fprintf('\n=== 1. Voli e tratti di hover ===\n');
 tratti = cell(nV, 1);
 for i = 1:nV
     fileMat = fullfile(cfg.ingresso, nomeVolo(i) + ".mat");
-    if ~isfile(fileMat)
-        error('Manca %s: eseguire prima uniforma_datalog.m.', fileMat);
-    end
     c = load(fileMat, 'dati', 'info');
     if c.info.parametri(1) < cfg.versioneUniforma
         error('%s viene da una versione vecchia di uniforma_datalog.m: rieseguirlo.', fileMat);
@@ -102,8 +113,10 @@ end
 clear c t inH h
 durataHover = cellfun(@(h) numel(h.t) / cfg.fs, tratti);
 nonValidi = cellfun(@(h) 100 * mean(~h.valido), tratti);
-fprintf('Voli: %d (%d sani, %d danneggiati)\n', nV, nnz(sano), nnz(~sano));
-fprintf('Hover: da %.1f a %.1f s; istanti non validi: mediana %.2f%%, massimo %.2f%%\n', ...
+for v = cfg.tipi
+    fprintf('Voli di tipo %s: %d (%d sani, %d danneggiati)\n', v, nnz(tipo == v), nnz(tipo == v & sano), nnz(tipo == v & ~sano));
+end
+fprintf('Tratto di volo: da %.1f a %.1f s; istanti non validi: mediana %.2f%%, massimo %.2f%%\n', ...
     min(durataHover), max(durataHover), median(nonValidi), max(nonValidi));
 
 %% 2. Geometria e verso di rotazione dei motori
@@ -170,7 +183,7 @@ giriMotori = cell2mat(cellfun(@(h) median(h.X(:, colRpm), 1, 'omitnan'), tratti,
 giriAnti  = mean(giriMotori(:, km > 0), 2);
 giriOrari = mean(giriMotori(:, km < 0), 2);
 diffVerso = giriAnti - giriOrari;
-giri = [hov(:, {'sessione', 'file', 'classe_pct', 'motore_danneggiato'}), ...
+giri = [hov(:, {'sessione', 'file'}), table(tipo), hov(:, {'classe_pct', 'motore_danneggiato'}), ...
         array2table(giriMotori, 'VariableNames', compose('rpm_M%d', 1:6)), ...
         table(giriAnti, giriOrari, diffVerso)];
 writetable(giri, fullfile(cfg.risultati, '2_giri_per_volo.csv'));
@@ -185,7 +198,7 @@ xlim([0 nV + 1]);
 set(gca, 'XTick', 1:nV, 'XTickLabel', etichette, 'XTickLabelRotation', 60, 'TickLabelInterpreter', 'none');
 ylabel('giri medi del gruppo [RPM]');
 legend('Location', 'best');
-title('Giri dei motori nell''hover, per verso di rotazione');
+title('Giri dei motori in volo, per verso di rotazione');
 salvaFigura(fig, cfg, '2_giri_per_verso');
 
 %% 3. Scelta della durata delle finestre
@@ -203,6 +216,8 @@ salvaFigura(fig, cfg, '2_giri_per_verso');
 % Le finestre si affiancano senza sovrapporsi. Finestre sovrapposte
 % condividerebbero parte dei campioni: sembrerebbero più esempi senza portare
 % informazione nuova, perché la validazione si fa comunque per volo.
+%
+% La durata si sceglie sui voli di hover; gli altri si tagliano allo stesso modo.
 
 fprintf('\n=== 3. Scelta della durata ===\n');
 nD = numel(cfg.durateProva);
@@ -219,18 +234,18 @@ for i = 1:nV
         escursione{i, d} = escursioneGiri(h.giri, ini, n);
     end
 end
-durate = table(cfg.durateProva', sum(nFin, 1)', median(nFin, 1)', min(nFin, [], 1)', ...
-    median(usato, 1)', min(usato, [], 1)', 1 ./ cfg.durateProva', NaN(nD, 1), NaN(nD, 1), ...
+durate = table(cfg.durateProva', sum(nFin(hover, :), 1)', median(nFin(hover, :), 1)', min(nFin(hover, :), [], 1)', ...
+    median(usato(hover, :), 1)', min(usato(hover, :), [], 1)', 1 ./ cfg.durateProva', NaN(nD, 1), NaN(nD, 1), ...
     'VariableNames', {'durata', 'finestreTotali', 'finestreMediana', 'finestreMin', ...
                       'usatoMediana', 'usatoMin', 'risoluzione', 'escursioneMediana', 'escursione90'});
 for d = 1:nD
-    e = vertcat(escursione{:, d});
+    e = vertcat(escursione{hover, d});
     durate.escursioneMediana(d) = median(e);
     durate.escursione90(d) = prctile(e, 90);
 end
 disp(durate);
 writetable(durate, fullfile(cfg.risultati, '3_durate.csv'));
-durateVolo = [hov(:, {'sessione', 'file', 'classe_pct'}), table(durataHover, nonValidi), ...
+durateVolo = [hov(:, {'sessione', 'file'}), table(tipo), hov(:, 'classe_pct'), table(durataHover, nonValidi), ...
               array2table(nFin, 'VariableNames', compose('finestre_%gs', cfg.durateProva))];
 writetable(durateVolo, fullfile(cfg.risultati, '3_durate_per_volo.csv'));
 
@@ -262,7 +277,7 @@ salvaFigura(fig, cfg, '3_scelta_durata');
 % riga è un membro (qui una finestra) e le colonne sono di due tipi:
 %   - segnali: timetable con l'asse dei tempi della finestra, che parte da 0;
 %   - variabili di condizione: descrivono il membro (classe, danno, motore,
-%     sessione, volo). Sono di tipo categorical, che l'app riconosce da sola
+%     sessione, volo, tipo di volo). Sono di tipo categorical, che l'app riconosce da sola
 %     come condizioni; un numero verrebbe preso per una feature.
 % Volo e sessione servono alla validazione, non come ingressi del modello. La
 % coppia volo + finestra identifica la riga e la lega a 4_finestre.csv.
@@ -300,8 +315,8 @@ for i = 1:nV
         motore = hov.motore_danneggiato(i);
     end
     cond = table(compose("%02d", (1:nf)'), repmat(nomeVolo(i), nf, 1), repmat(hov.sessione(i), nf, 1), ...
-        repmat(classe, nf, 1), repmat(hov.classe_pct(i) + "%", nf, 1), repmat(motore, nf, 1), ...
-        'VariableNames', {'finestra', 'volo', 'sessione', 'classe', 'danno', 'motore'});
+        repmat(tipo(i), nf, 1), repmat(classe, nf, 1), repmat(hov.classe_pct(i) + "%", nf, 1), repmat(motore, nf, 1), ...
+        'VariableNames', {'finestra', 'volo', 'sessione', 'tipo', 'classe', 'danno', 'motore'});
     blocchi{i} = [cond, table(G, A, M, 'VariableNames', {'giroscopio', 'accelerometro', 'motori'})];
     elenco{i} = [cond, table(h.t(ini), h.t(ini) - h.t(1), giriMedi, escursioneGiri(h.giri, ini, n), riempitiAcc, ...
         'VariableNames', {'tInizio', 'tInizioHover', 'giriMedi', 'escursioneGiri', 'riempitiAcc'})];
@@ -311,6 +326,7 @@ elenco = vertcat(elenco{:});
 clear blocchi G A M cond
 finestre.classe = categorical(finestre.classe, ["sana" "danneggiata"]);
 finestre.danno = categorical(finestre.danno, ["0%" "5%" "10%"]);
+finestre.tipo = categorical(finestre.tipo, cfg.tipi);
 for v = ["finestra" "volo" "sessione" "motore"]
     finestre.(v) = categorical(finestre.(v));
 end
@@ -322,7 +338,7 @@ for v = ["giroscopio" "accelerometro" "motori"]
 end
 fprintf('Finestre: %d (%d sane, %d danneggiate), %d campioni ciascuna, tutte complete.\n', ...
     height(finestre), nnz(finestre.classe == "sana"), nnz(finestre.classe == "danneggiata"), n);
-disp(groupcounts(finestre, {'sessione', 'danno'}));
+disp(groupcounts(finestre, {'sessione', 'tipo', 'danno'}));
 writetable(elenco, fullfile(cfg.risultati, '4_finestre.csv'));
 fileUscita = fullfile(cfg.uscita, 'finestre.mat');
 save(fileUscita, 'finestre');
@@ -339,7 +355,7 @@ fprintf('Tabella per il Diagnostic Feature Designer: %s\n', fileUscita);
 % ogni finestra peso 1 / (finestre del suo volo).
 
 fprintf('\n=== 5. Controlli ===\n');
-mista = hov.sessione == cfg.sessioneMista;
+mista = hov.sessione == cfg.sessioneMista;       % il 27/05 sono tutti hover
 aucTutti = aucConteggi(nPerVolo(sano), nPerVolo(~sano));
 aucMista = aucConteggi(nPerVolo(sano & mista), nPerVolo(~sano & mista));
 fprintf('Finestre per volo: sani mediana %g (da %d a %d), danneggiati mediana %g (da %d a %d)\n', ...
@@ -396,6 +412,7 @@ salvaFigura(fig, cfg, '5_esempi_finestre');
 
 fprintf('\n=== 6. Indicatori di sintesi ===\n');
 r = durate.durata == cfg.durata;
+inHover = finestre.tipo == "hover";
 ind = {
     'motori',   'geometria_costante',        double(geometriaCostante), '-',   '1 se posizioni e versi dei motori sono uguali in tutti i log'
     'motori',   'voli_antiorari_piu_veloci', nnz(diffVerso > 0),      'voli', 'voli in cui i motori antiorari girano in media più veloci degli orari'
@@ -406,12 +423,14 @@ ind = {
     'finestre', 'finestre_totali',           height(finestre),        'finestre', 'finestre complete su tutti i voli'
     'finestre', 'finestre_sane',             nnz(finestre.classe == "sana"), 'finestre', 'finestre dei voli con pale sane'
     'finestre', 'finestre_danneggiate',      nnz(finestre.classe == "danneggiata"), 'finestre', 'finestre dei voli con una pala danneggiata'
+    'finestre', 'finestre_hover',            nnz(inHover),            'finestre', 'finestre dei soli voli di hover'
+    'finestre', 'finestre_hover_sane',       nnz(inHover & finestre.classe == "sana"), 'finestre', 'finestre dei voli di hover con pale sane'
     'finestre', 'finestre_per_volo_mediana', median(nPerVolo),        'finestre', 'finestre complete per volo, mediana'
     'finestre', 'finestre_per_volo_min',     min(nPerVolo),           'finestre', 'come sopra, minimo'
-    'finestre', 'hover_usato_mediana',       durate.usatoMediana(r),  '%',    'parte dell''hover coperta dalle finestre, mediana sui voli'
+    'finestre', 'hover_usato_mediana',       durate.usatoMediana(r),  '%',    'parte dell''hover coperta dalle finestre, mediana sui voli di hover'
     'finestre', 'hover_usato_min',           durate.usatoMin(r),      '%',    'come sopra, minimo'
     'durata',   'risoluzione',               1 / cfg.durata,          'Hz',   'risoluzione in frequenza di una finestra (1/durata)'
-    'durata',   'escursione_giri_mediana',   durate.escursioneMediana(r), 'Hz', 'variazione dei giri medi dentro una finestra (5°-95° percentile), mediana sulle finestre'
+    'durata',   'escursione_giri_mediana',   durate.escursioneMediana(r), 'Hz', 'variazione dei giri medi dentro una finestra (5°-95° percentile), mediana sulle finestre di hover'
     'durata',   'escursione_giri_90',        durate.escursione90(r),  'Hz',   'come sopra, 90° percentile'
     'controlli', 'auc_numero_finestre',      aucTutti,                '-',    'probabilità che un volo sano abbia più finestre di uno danneggiato (0.5 = non distingue)'
     'controlli', 'auc_numero_finestre_mista', aucMista,               '-',    sprintf('come sopra, solo sessione %s', cfg.sessioneMista)
@@ -423,6 +442,7 @@ writetable(ind, fullfile(cfg.risultati, '6_indicatori.csv'));
 dizionario = {
     'sessione',          '-',        'cartella della sessione'
     'file',              '-',        'nome del file .ulg'
+    'tipo',              '-',        'hover, payload (hover con carico) o traiettoria'
     'classe_pct',        '%',        'danno della pala (0 = pale sane)'
     'motore_danneggiato','-',        'motore con la pala danneggiata (vuoto se sane)'
     'motore',            '-',        '2_geometria_motori: motore; 4_finestre: motore con la pala danneggiata'
@@ -437,8 +457,8 @@ dizionario = {
     'nonValidi',         '%',        'istanti dell''hover in cui manca almeno un segnale'
     'finestre_<T>s',     'finestre', 'finestre complete di T secondi nel volo'
     'durata',            's',        'durata della finestra (T)'
-    'finestreTotali',    'finestre', 'finestre complete su tutti i voli'
-    'finestreMediana, finestreMin', 'finestre', 'finestre complete per volo: mediana e minimo'
+    'finestreTotali',    'finestre', 'finestre complete su tutti i voli di hover'
+    'finestreMediana, finestreMin', 'finestre', 'finestre complete per volo di hover: mediana e minimo'
     'usatoMediana, usatoMin', '%',   'parte dell''hover coperta dalle finestre: mediana e minimo sui voli'
     'risoluzione',       'Hz',       'risoluzione in frequenza di una finestra (1/T)'
     'escursioneMediana, escursione90', 'Hz', 'escursione dei giri nella finestra (vedi escursioneGiri): mediana e 90° percentile sulle finestre'

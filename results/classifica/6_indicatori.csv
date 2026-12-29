@@ -1,0 +1,6 @@
+indicatore,valore,unita,descrizione
+voli,69,voli,"voli usati nelle prove"
+finestre,1185,finestre,"finestre usate nelle prove"
+sessione_senza_rif,100,%,"voli sani di cui si indovina la sessione, senza riferimento"
+sessione_con_rif,27.2727272727273,%,"come sopra, con riferimento"
+sessione_a_caso,33.3333333333333,%,"percentuale attesa tirando a caso"

@@ -1,6 +1,7 @@
 colonna,unita,descrizione
 "sessione",-,"cartella della sessione"
 "file",-,"nome del file .ulg"
+"tipo",-,"hover, payload (hover con carico) o traiettoria"
 "classe_pct",%,"danno della pala (0 = pale sane)"
 "motore_danneggiato",-,"motore con la pala danneggiata (vuoto se sane)"
 "motore",-,"2_geometria_motori: motore; 4_finestre: motore con la pala danneggiata"
@@ -15,8 +16,8 @@ colonna,unita,descrizione
 "nonValidi",%,"istanti dell'hover in cui manca almeno un segnale"
 "finestre_<T>s",finestre,"finestre complete di T secondi nel volo"
 "durata",s,"durata della finestra (T)"
-"finestreTotali",finestre,"finestre complete su tutti i voli"
-"finestreMediana, finestreMin",finestre,"finestre complete per volo: mediana e minimo"
+"finestreTotali",finestre,"finestre complete su tutti i voli di hover"
+"finestreMediana, finestreMin",finestre,"finestre complete per volo di hover: mediana e minimo"
 "usatoMediana, usatoMin",%,"parte dell'hover coperta dalle finestre: mediana e minimo sui voli"
 "risoluzione",Hz,"risoluzione in frequenza di una finestra (1/T)"
 "escursioneMediana, escursione90",Hz,"escursione dei giri nella finestra (vedi escursioneGiri): mediana e 90° percentile sulle finestre"

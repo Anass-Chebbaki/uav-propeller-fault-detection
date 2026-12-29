@@ -40,7 +40,7 @@ if ~isfolder(cfg.risultati), mkdir(cfg.risultati); end
 fprintf('\n=== 1. Energia delle vibrazioni ===\n');
 load(cfg.ingresso, 'finestre');
 fprintf('Finestre: %d. Calcolo in corso...\n', height(finestre));
-condizioni = {'finestra', 'volo', 'sessione', 'classe', 'danno', 'motore'};
+condizioni = {'finestra', 'volo', 'sessione', 'tipo', 'classe', 'danno', 'motore'};
 F = diagnosticFeatures(finestre(:, {'giroscopio', 'accelerometro', 'volo', 'classe', 'danno', 'motore'}));
 
 % Nome dato dall'app -> nome leggibile
@@ -101,7 +101,9 @@ end
 %   cmd_scarto   comando inviato al motore;
 %   resa_scarto  giri / comando: una pala più corta frena meno, quindi a parità
 %                di comando il motore gira di più [ipotesi da verificare].
-% Queste tre feature si usano solo se il prof ammette giri e comandi.
+% Sui 35 hover (29/12) queste tre feature non distinguono il danno: le differenze
+% naturali tra i motori sono più grandi. Restano qui per documentarlo, ma non
+% entrano nel classificatore.
 
 geometria = readtable(cfg.geometria, 'TextType', 'string');
 gruppi = {find(geometria.verso == "antiorario")', find(geometria.verso == "orario")'};
@@ -117,19 +119,23 @@ T = [T, array2table(S, 'VariableNames', cellstr(motori))];
 writetable(T, fullfile(cfg.risultati, '1_feature.csv'));
 
 %% 4. Danno o sessione?
-% Per ogni feature si fanno due confronti con l'AUC, la probabilità che un volo
+% Per ogni feature si fanno dei confronti con l'AUC, la probabilità che un volo
 % del primo gruppo abbia un valore più alto di uno del secondo (0.5 = la feature
 % non distingue i due gruppi, 1 o 0 = li separa del tutto):
-%   - danneggiati contro sani, nelle due sessioni che hanno entrambi;
-%   - una sessione contro l'altra a parità di danno: se è lontana da 0.5, la
-%     feature riconosce la giornata e può ingannare il classificatore.
+%   - danneggiati contro sani (danno_...): deve essere lontana da 0.5, e dalla
+%     stessa parte in tutte le sessioni;
+%   - una sessione contro l'altra a parità di danno (sessione_...): se è lontana
+%     da 0.5 la feature riconosce la giornata e può ingannare il classificatore;
+%   - traiettoria o payload contro hover a pale sane (tipo_...): se è lontana da
+%     0.5 il tipo di volo cambia la vibrazione, e quei voli non si possono
+%     mescolare agli hover senza tenerne conto.
 % L'unità è il volo (mediana delle sue finestre), perché le finestre di uno
-% stesso volo si somigliano e non contano come prove indipendenti. I gruppi sono
-% piccoli: il 04/06 ha due soli voli sani, il 12/06 nessuno.
+% stesso volo si somigliano e non contano come prove indipendenti. Alcuni gruppi
+% sono molto piccoli: i numeri dei voli sono in 4_confronti.csv.
 
 fprintf('\n=== 4. Danno o sessione? ===\n');
 feature = [vibrazioni motori];
-[g, voli] = findgroups(T(:, {'volo', 'sessione', 'danno', 'motore'}));
+[g, voli] = findgroups(T(:, {'volo', 'sessione', 'tipo', 'danno', 'motore'}));
 med = splitapply(@(x) median(x, 1), T{:, feature}, g);
 q25 = splitapply(@(x) prctile(x, 25, 1), T{:, feature}, g);
 q75 = splitapply(@(x) prctile(x, 75, 1), T{:, feature}, g);
@@ -137,29 +143,40 @@ writetable([voli, array2table(med, 'VariableNames', cellstr(feature))], fullfile
 
 s1 = voli.sessione == "2026-05-27";
 s2 = voli.sessione == "2026-06-04";
-s3 = voli.sessione == "2026-06-12";
+s4 = voli.sessione == "2026-06-12";
+h = voli.tipo == "hover";
 d0 = voli.danno == "0%";
 d5 = voli.danno == "5%";
 d10 = voli.danno == "10%";
-confronti = {                                      % colonna, primo gruppo, secondo gruppo
-    'danno_tutti',         ~d0,        d0
-    'danno_27_05',         ~d0 & s1,   d0 & s1
-    'danno_04_06',         ~d0 & s2,   d0 & s2
-    'danno5_27_05',        d5 & s1,    d0 & s1
-    'danno10_tutti',       d10,        d0
-    'sessione_sani',       d0 & s2,    d0 & s1     % 04/06 contro 27/05
-    'sessione_danno10',    d10 & s3,   d10 & s2};  % 12/06 contro 04/06
+confronti = {                                                   % colonna, primo gruppo, secondo gruppo
+    'danno_hover',         h & ~d0,             h & d0
+    'danno_27_05',         h & ~d0 & s1,        h & d0 & s1
+    'danno_04_06',         h & ~d0 & s2,        h & d0 & s2
+    'danno5_27_05',        h & d5 & s1,         h & d0 & s1
+    'danno10_hover',       h & d10,             h & d0
+    'danno_dal_04_06',     ~d0 & ~s1,           d0 & ~s1        % tutti i tipi di volo
+    'danno5_dal_04_06',    d5 & ~s1,            d0 & ~s1
+    'danno10_dal_04_06',   d10 & ~s1,           d0 & ~s1
+    'sessione_sani',       h & d0 & s2,         h & d0 & s1
+    'sessione_danno10',    h & d10 & s4,        h & d10 & s2
+    'tipo_traiettoria',    voli.tipo == "traiettoria" & d0 & s2, h & d0 & s2
+    'tipo_payload',        voli.tipo == "payload" & d10,         h & d10 & s4 & voli.motore == "M2"};
+numeri = table(confronti(:, 1), cellfun(@nnz, confronti(:, 2)), cellfun(@nnz, confronti(:, 3)), ...
+    'VariableNames', {'confronto', 'voli_gruppo1', 'voli_gruppo2'});
+disp(numeri);
+writetable(numeri, fullfile(cfg.risultati, '4_confronti.csv'));
 A = zeros(numel(feature), size(confronti, 1));
 for c = 1:size(confronti, 1)
     for k = 1:numel(feature)
-        A(k, c) = auc(med(confronti{c, 2}, k), med(confronti{c, 3}, k));
+        A(k, c) = auc(med(confronti{c, 2}, k), med(confronti{c, 3}, k));    % NaN se un gruppo è vuoto
     end
 end
 separabilita = [table(feature', 'VariableNames', {'feature'}), array2table(A, 'VariableNames', confronti(:, 1)')];
-disp(separabilita);
+disp(separabilita(:, 1:9));
+disp(separabilita(:, [1 10:end]));
 writetable(separabilita, fullfile(cfg.risultati, '4_separabilita.csv'));
 
-% Ogni feature volo per volo, in ordine di tempo
+% Ogni feature volo per volo, in ordine di tempo: colore = danno, simbolo = tipo di volo
 nV = height(voli);
 fig = figure('Position', [50 50 1500 1100]);
 try
@@ -168,14 +185,19 @@ catch
 end
 tl = tiledlayout(fig, 5, 3, 'TileSpacing', 'compact', 'Padding', 'compact');
 livelli = {d0, 'pale sane', [0 0.45 0.74]; d5, 'pala al 5%', [0.93 0.69 0.13]; d10, 'pala al 10%', [0.85 0.33 0.10]};
+simboli = {"hover", 'o'; "payload", '^'; "traiettoria", 's'};
 confini = find(voli.sessione(1:end - 1) ~= voli.sessione(2:end)) + 0.5;
 for k = 1:numel(feature)
     ax = nexttile(tl);
     hold(ax, 'on'); grid(ax, 'on');
     for l = 1:3
-        x = find(livelli{l, 1});
-        errorbar(ax, x, med(x, k), med(x, k) - q25(x, k), q75(x, k) - med(x, k), 'o', 'Color', livelli{l, 3}, ...
-            'MarkerFaceColor', livelli{l, 3}, 'MarkerSize', 4, 'CapSize', 0, 'DisplayName', livelli{l, 2});
+        for s = 1:3
+            x = find(livelli{l, 1} & voli.tipo == simboli{s, 1});
+            if isempty(x), continue; end
+            errorbar(ax, x, med(x, k), med(x, k) - q25(x, k), q75(x, k) - med(x, k), simboli{s, 2}, 'Color', livelli{l, 3}, ...
+                'MarkerFaceColor', livelli{l, 3}, 'MarkerSize', 4, 'CapSize', 0, ...
+                'DisplayName', livelli{l, 2} + ", " + simboli{s, 1});
+        end
     end
     xline(ax, confini, ':', 'HandleVisibility', 'off');
     if k <= numel(vibrazioni)
@@ -188,7 +210,7 @@ for k = 1:numel(feature)
         lg.Layout.Tile = 'north';
     end
 end
-xlabel(tl, 'voli in ordine di tempo; linee tratteggiate: cambio di sessione (27/05, 04/06, 12/06)');
+xlabel(tl, "voli in ordine di tempo; linee tratteggiate: cambio di sessione (" + strjoin(string(unique(voli.sessione, 'stable'))', ", ") + ")");
 ylabel(tl, 'mediana sulle finestre del volo; barre: dal 25° al 75° percentile');
 exportgraphics(fig, fullfile(cfg.risultati, '4_feature_per_volo.png'), 'Resolution', 150);
 
@@ -205,18 +227,22 @@ writetable(cell2table(ind, 'VariableNames', {'indicatore', 'valore', 'unita', 'd
     fullfile(cfg.risultati, '5_indicatori.csv'));
 
 dizionario = {
-    'finestra, volo, sessione, classe, danno, motore', '-', 'come in results/crea_finestre/0_dizionario_colonne.csv'
+    'finestra, volo, sessione, tipo, classe, danno, motore', '-', 'come in results/crea_finestre/0_dizionario_colonne.csv'
     'gyr_<asse>_1x, gyr_<asse>_2x', '(rad/s)^2', 'energia del giroscopio nella banda 1x (75-135 Hz) o 2x (165-255 Hz)'
     'acc_<asse>_1x, acc_<asse>_2x', '(m/s^2)^2', 'energia dell''accelerometro nelle stesse bande'
     'giri_scarto',      '%', 'scarto massimo dei giri di un motore dalla media dei tre con lo stesso verso'
     'cmd_scarto',       '%', 'come sopra, comando inviato al motore'
     'resa_scarto',      '%', 'come sopra, rapporto giri / comando'
-    'danno_tutti',      '-', 'AUC: voli danneggiati contro sani, tutte le sessioni (0.5 = non distingue)'
+    'danno_hover',      '-', 'AUC: voli danneggiati contro sani, solo hover, tutte le sessioni (0.5 = non distingue)'
     'danno_27_05, danno_04_06', '-', 'come sopra, in una sola sessione'
-    'danno5_27_05',     '-', 'AUC: voli al 5% contro sani, sessione 27/05'
-    'danno10_tutti',    '-', 'AUC: voli al 10% contro sani, tutte le sessioni'
-    'sessione_sani',    '-', 'AUC: voli sani del 04/06 contro sani del 27/05 (lontana da 0.5 = riconosce la sessione)'
-    'sessione_danno10', '-', 'AUC: voli al 10% del 12/06 contro quelli del 04/06'
+    'danno5_27_05',     '-', 'AUC: hover al 5% contro sani, sessione 27/05'
+    'danno10_hover',    '-', 'AUC: hover al 10% contro sani, tutte le sessioni'
+    'danno_dal_04_06',  '-', 'AUC: danneggiati contro sani dal 04/06 in poi, tutti i tipi di volo; danno5_ e danno10_: solo quel danno'
+    'sessione_sani',    '-', 'AUC: hover sani del 04/06 contro hover sani del 27/05 (lontana da 0.5 = riconosce la sessione)'
+    'sessione_danno10', '-', 'AUC: hover al 10% del 12/06 contro quelli del 04/06'
+    'tipo_traiettoria', '-', 'AUC: traiettorie sane contro hover sani, sessione 04/06 (lontana da 0.5 = riconosce il tipo di volo)'
+    'tipo_payload',     '-', 'AUC: hover con payload contro hover senza, pala di M2 al 10%, sessione 12/06'
+    'voli_gruppo1, voli_gruppo2', 'voli', 'numero di voli dei due gruppi confrontati'
     };
 writetable(cell2table(dizionario, 'VariableNames', {'colonna', 'unita', 'descrizione'}), ...
     fullfile(cfg.risultati, '0_dizionario_colonne.csv'));

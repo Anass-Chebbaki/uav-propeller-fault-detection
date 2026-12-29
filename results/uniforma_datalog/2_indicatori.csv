@@ -1,5 +1,7 @@
 sezione,indicatore,valore,unita,descrizione
-voli,voli_uniformati,35,voli,"voli uniformati senza errori"
+voli,voli_uniformati,35,voli,"voli di hover di base uniformati senza errori: gli indicatori sono su questi"
+voli,altri_voli_uniformati,35,voli,"voli con payload e traiettorie uniformati senza errori"
+voli,altri_voli_motori_coerenti,35,voli,"come voli_motori_coerenti, voli con payload e traiettorie"
 orologio,fs_sensore_gyro_mediana,7895.31453349863,Hz,"frequenza del giroscopio FIFO stimata con l'orologio del sensore, mediana sui voli"
 orologio,fs_sensore_gyro_min,7892.63406115372,Hz,"come sopra, minimo"
 orologio,fs_sensore_gyro_max,7897.23557749011,Hz,"come sopra, massimo"

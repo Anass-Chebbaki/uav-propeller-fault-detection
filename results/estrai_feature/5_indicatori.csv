@@ -1,6 +1,6 @@
 indicatore,valore,unita,descrizione
-finestre,617,finestre,finestre con tutte le feature calcolate
+finestre,1204,finestre,finestre con tutte le feature calcolate
 feature_vibrazione,12,feature,energie di banda di giroscopio e accelerometro
 feature_motori,3,feature,scarti di giri e comandi tra motori con lo stesso verso
 errore_calcolo,1.08801856413265e-12,%,differenza massima tra le energie dell'app e il calcolo indipendente
-effetto_media,3.02446644392256,%,variazione massima delle energie togliendo la media del segnale
+effetto_media,3.53062675057949,%,variazione massima delle energie togliendo la media del segnale

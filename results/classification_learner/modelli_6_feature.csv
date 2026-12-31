@@ -1,0 +1,77 @@
+Session: ClassificationLearnerSession,,,,,
+Training Data: tabella    Observations: 1185,,,,,
+"Predictors: 12    Predictor Names: gyr_x_1x, gyr_y_1x, gyr_z_1x, acc_x_1x, acc_y_1x, acc_z_1x, gyr_x_2x, gyr_y_2x, gyr_z_2x, acc_x_2x, acc_y_2x, acc_z_2x",,,,,
+"Response Name: classe    Response Classes: 2    Response Class Names: sana, danneggiata",,,,,
+Validation: 4-fold cross-validation,,,,,
+,,,,,
+,,,,,
+Favorite,Model Number,Model Type,Status,Accuracy % (Validation),Total Cost (Validation)
+0,2.9,Naive Bayes,Trained,84.2194092827004,187
+0,2.10,Naive Bayes,Trained,83.3755274261603,197
+0,2.26,Ensemble,Trained,77.5527426160338,266
+0,2.29,Ensemble,Trained,77.2151898734177,270
+0,2.3,Tree,Trained,75.2742616033755,293
+0,2.7,Efficient Logistic Regression,Trained,75.0210970464135,296
+0,2.28,Ensemble,Trained,74.9367088607595,297
+0,2.8,Efficient Linear SVM,Trained,73.7552742616034,311
+0,2.20,KNN,Trained,73.5021097046414,314
+0,2.2,Tree,Trained,72.8270042194093,322
+0,2.1,Tree,Trained,72.5738396624473,325
+0,1,Tree,Trained,72.5738396624473,325
+0,2.24,Kernel,Trained,72.0675105485232,331
+0,2.16,SVM,Trained,71.3924050632911,339
+0,2.11,SVM,Trained,71.1392405063291,342
+0,2.22,KNN,Trained,70.8016877637131,346
+0,2.18,KNN,Trained,70.5485232067511,349
+0,2.21,KNN,Trained,70.4641350210971,350
+0,2.17,KNN,Trained,69.3670886075949,363
+0,2.15,SVM,Trained,69.3670886075949,363
+0,2.31,Neural Network,Trained,69.0295358649789,367
+0,2.34,Neural Network,Trained,68.6919831223629,371
+0,2.23,Kernel,Trained,68.6919831223629,371
+0,2.19,KNN,Trained,68.4388185654008,374
+0,2.32,Neural Network,Trained,68.3544303797468,375
+0,2.6,Binary GLM Logistic Regression,Trained,68.1856540084388,377
+0,2.14,SVM,Trained,67.5949367088608,384
+0,2.13,SVM,Trained,67.0042194092827,391
+0,2.30,Neural Network,Trained,66.7510548523207,394
+0,2.5,Discriminant,Trained,66.5822784810127,396
+0,2.27,Ensemble,Trained,66.4978902953587,397
+0,2.12,SVM,Trained,64.8101265822785,417
+0,2.33,Neural Network,Trained,64.5569620253165,420
+0,2.4,Discriminant,Trained,61.3502109704641,458
+0,2.25,Ensemble,Failed,NaN,NaN
+0,5.1,Tree,Trained,74.3459915611814,304
+0,5.2,Tree,Trained,73.9240506329114,309
+0,5.3,Tree,Trained,72.9957805907173,320
+0,5.4,Discriminant,Trained,71.2236286919831,341
+0,5.5,Discriminant,Trained,77.6371308016878,265
+0,5.6,Binary GLM Logistic Regression,Trained,74.0928270042194,307
+0,5.7,Efficient Logistic Regression,Trained,78.3122362869198,257
+0,5.8,Efficient Linear SVM,Trained,77.2995780590717,269
+0,5.9,Naive Bayes,Trained,82.7848101265823,204
+0,5.10,Naive Bayes,Trained,82.6160337552743,206
+0,5.11,SVM,Trained,75.9493670886076,285
+0,5.12,SVM,Trained,66.9198312236287,392
+0,5.13,SVM,Trained,69.873417721519,357
+0,5.14,SVM,Trained,76.0337552742616,284
+0,5.15,SVM,Trained,71.5611814345991,337
+0,5.16,SVM,Trained,74.3459915611814,304
+0,5.17,KNN,Trained,75.9493670886076,285
+0,5.18,KNN,Trained,76.2025316455696,282
+0,5.19,KNN,Trained,68.6075949367089,372
+0,5.20,KNN,Trained,74.0084388185654,308
+0,5.21,KNN,Trained,76.0337552742616,284
+0,5.22,KNN,Trained,76.1181434599156,283
+0,5.23,Kernel,Trained,69.704641350211,359
+0,5.24,Kernel,Trained,75.5274261603376,290
+0,5.25,Ensemble,Trained,75.0210970464135,296
+0,5.26,Ensemble,Trained,77.9746835443038,261
+0,5.27,Ensemble,Trained,70.6329113924051,348
+0,5.28,Ensemble,Trained,76.9620253164557,273
+0,5.29,Ensemble,Trained,78.3122362869198,257
+0,5.30,Neural Network,Trained,77.2995780590717,269
+0,5.31,Neural Network,Trained,78.4810126582278,255
+0,5.32,Neural Network,Trained,76.0337552742616,284
+0,5.33,Neural Network,Trained,75.7805907172996,287
+0,5.34,Neural Network,Trained,78.9029535864979,250

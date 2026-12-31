@@ -1,0 +1,425 @@
+% Revisione del 4/01/2027. Si compila con XeLaTeX, da questa cartella:
+%   latexmk -xelatex revisione_01.tex
+% Il tema sta in ../latex_template/, le figure si leggono da results/.
+\documentclass[aspectratio=169,10pt]{beamer}
+\makeatletter\def\input@path{{../latex_template/}}\makeatother
+\usetheme[nosectionpages]{terminal}
+
+\usepackage[italian]{babel}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{appendixnumberbeamer}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{../../../results/}}
+
+% Numeri provvisori: calcolati in Python, da sostituire con l'output di MATLAB.
+% A numeri confermati: \renewcommand{\provv}[1]{#1} e \renewcommand{\notaprovv}{}
+\newcommand{\provv}[1]{#1\textsuperscript{\textbf{*}}}
+\newcommand{\notaprovv}{\src{* provvisorio: da confermare con classification\_learner.m in MATLAB}}
+
+\terminalfootprefix{MP 2026/27}
+\terminalwindow{revisione\_01}
+\terminalshell{%
+  \$ classifica log\_di\_volo.ulg\\
+  > pale sane o pala danneggiata?}
+
+\title[Pale danneggiate, esarotore]{Rilevamento di pale danneggiate\\dai log di volo di un esarotore}
+\subtitle{Manutenzione preventiva per la robotica e l'automazione intelligente}
+\author{Anass Chebbaki}
+\institute{prof.\ Alessandro Freddi}
+\date{4 gennaio 2027}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% ------------------------------------------------------------
+\section{In breve}
+\begin{frame}{In breve}
+\centering
+\begin{tikzpicture}[st/.style={draw,line width=0.8pt,minimum height=1.55cm,text width=2.1cm,
+    align=center,font=\scriptsize,fill=white,inner sep=3pt},
+  app/.style={st,fill=black,text=white},
+  arr/.style={-{Stealth[length=5pt]},line width=0.8pt}]
+\node[st] (a) {\textbf{1. Segnali}\\a 1 kHz su\\un'unica base\\dei tempi};
+\node[st,right=0.42cm of a] (b) {\textbf{2. Finestre}\\da 3 s nel volo\\stabile};
+\node[app,right=0.42cm of b] (c) {\textbf{3. Feature}\\Diagnostic\\Feature\\Designer};
+\node[st,right=0.42cm of c] (d) {\textbf{4. Confronto}\\con i voli sani\\della giornata};
+\node[app,right=0.42cm of d] (e) {\textbf{5. Modelli}\\Classification\\Learner};
+\foreach \i/\j in {a/b,b/c,c/d,d/e} \draw[arr] (\i) -- (\j);
+\end{tikzpicture}
+\vskip12pt
+\begin{ibox}
+Prova su una giornata di voli mai vista dal modello
+\end{ibox}
+\vskip8pt
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+voli con pala al 10\% riconosciuti & \textbf{\provv{21}} & su 21 \\
+voli con pala al 5\% riconosciuti  & \textbf{\provv{16}} & su 26 \\
+voli sani segnalati per errore      & \textbf{\provv{1}}  & su 22 \\
+\bottomrule
+\end{tabular}
+\notaprovv
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Dataset}
+\begin{frame}{I voli usati}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+giornata & sani & 5\% & 10\% & tot. \\
+\midrule
+27/05 & 7  & 6  & 1  & 14 \\
+04/06 & 13 & 0  & 5  & 18 \\
+05/06 & 1  & 18 & 0  & 19 \\
+12/06 & 2  & 2  & 15 & 19 \\
+\midrule
+\textbf{totale} & \textbf{23} & \textbf{26} & \textbf{21} & \textbf{70} \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+35 hover, 30 traiettorie,\\5 hover con payload
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{itemize}\small
+\item solo hover: dopo il 27/05 restano 2 voli sani
+\item con traiettorie e payload diventano 16
+\item \alert{classi e giornate sono intrecciate}: il 05/06 è quasi solo 5\%, il 12/06 quasi solo 10\%
+\item il 05/06 ha un solo volo sano: fa da riferimento e non viene giudicato
+\end{itemize}
+\end{column}
+\end{columns}
+\src{results/estrai\_feature/4\_mediane\_per\_volo.csv}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Base dei tempi}
+\begin{frame}{La frequenza del sensore}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}
+\includegraphics[width=\linewidth]{analisi_dataset/4_esempio1_spettri.png}
+\end{column}
+\begin{column}{0.38\textwidth}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+dichiarata & 8370,5 Hz \\
+\textbf{misurata} & \textbf{7895,3 Hz} \\
+differenza & 6\% \\
+\bottomrule
+\end{tabular}
+\vskip8pt
+\begin{itemize}\footnotesize
+\item nel volo in figura il picco passa da 104,7 a 98,8 Hz
+\item la velocità angolare di PX4, registrata con i tempi del controllore, lo mette a 98,6 Hz
+\item PX4 stima 7895,3 Hz per la stessa IMU
+\end{itemize}
+\end{column}
+\end{columns}
+\src{35 voli di hover: results/analisi\_dataset/7\_indicatori.csv}
+\end{frame}
+
+\begin{frame}{Datalog uniformato}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\includegraphics[width=\linewidth]{uniforma_datalog/3_esempio2_spettri.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\small
+\item tutti i segnali a \alert{1 kHz}, una tabella per volo: 70 voli su 70
+\item filtro anti-aliasing: passa fino a 400 Hz
+\item buchi corti ricostruiti, buchi lunghi esclusi
+\item energia tra 60 e 350 Hz conservata entro 0,007 dB (35 hover)
+\item \alert{1204 finestre} complete da 3 s
+\end{itemize}
+\end{column}
+\end{columns}
+\src{results/uniforma\_datalog/2\_indicatori.csv, results/crea\_finestre/6\_indicatori.csv}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Feature}
+\begin{frame}{Che cosa si misura}
+\begin{columns}[c]
+\begin{column}{0.54\textwidth}
+\includegraphics[width=\linewidth]{analisi_dataset/5_spettri_sessione.png}
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+Una pala accorciata sbilancia il rotore:
+\[ F = m\,e\,\Omega^2, \qquad f = \frac{\Omega}{2\pi} = \frac{\mathrm{RPM}}{60} \]
+\begin{itemize}\footnotesize
+\item \alert{1x}, rotazione: banda 75--135 Hz
+\item \alert{2x}, seconda armonica: 165--255 Hz
+\item 6 assi (giroscopio e accelerometro) $\times$ 2 bande = \alert{12 energie}
+\item spettro di Welch e Band Power nel Diagnostic Feature Designer
+\end{itemize}
+\end{column}
+\end{columns}
+\src{27/05, hover: results/analisi\_dataset/5\_spettri\_sessione.png}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Giornata}
+\begin{frame}{La giornata pesa più del danno}
+\begin{columns}[c]
+\begin{column}{0.53\textwidth}
+\centering
+% Mediane per volo di gyr_z_1x da results/estrai_feature/4_mediane_per_volo.csv
+\begin{tikzpicture}
+\begin{axis}[width=7.4cm,height=5.3cm,ymode=log,xmin=0.5,xmax=4.5,ymin=7e-5,ymax=2e-2,
+  xtick={1,2,3,4},xticklabels={27/05,04/06,05/06,12/06},
+  ylabel={energia 1x, giroscopio z},
+  tick label style={font=\scriptsize},label style={font=\scriptsize},
+  legend style={font=\scriptsize,draw=black,at={(0.98,0.03)},anchor=south east},
+  legend cell align=left,
+  axis line style={line width=0.6pt},ymajorgrids,grid style={black!12}]
+\addplot[only marks,mark=o,mark size=2pt,line width=0.8pt] coordinates {
+(0.85,1.76e-4)(0.90,1.22e-4)(0.95,1.18e-4)(1.00,2.38e-4)(1.05,2.58e-4)(1.10,1.79e-4)(1.15,1.36e-4)
+(1.76,4.29e-3)(1.80,4.37e-3)(1.84,3.24e-3)(1.88,3.32e-3)(1.92,2.93e-3)(1.96,3.28e-3)(2.00,4.69e-3)
+(2.04,6.47e-3)(2.08,6.70e-3)(2.12,5.71e-3)(2.16,6.37e-3)(2.20,6.78e-3)(2.24,6.19e-3)
+(3,3.68e-3)(3.95,2.00e-3)(4.05,2.27e-3)};
+\addlegendentry{pale sane}
+\addplot[only marks,mark=x,mark size=3.6pt,line width=1.6pt] coordinates {(1.3,8.69e-4)};
+\addlegendentry{pala al 10\%, 27/05}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{itemize}\small
+\item dal 04/06 il drone vibra molto di più anche a pale sane
+\item il modello può imparare \alert{la giornata} al posto del danno
+\item a ogni volo si toglie quindi la media dei voli sani della stessa giornata, escluso il volo stesso
+\end{itemize}
+\vskip4pt
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+finestre giuste & sane & dannegg. \\
+\midrule
+senza confronto & \provv{11\%} & \provv{79\%} \\
+con confronto & \textbf{93,5\%} & \textbf{77,9\%} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\notaprovv
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Validazione}
+\begin{frame}{Una giornata intera fuori}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[c/.style={draw,line width=0.7pt,minimum width=1.25cm,minimum height=0.58cm,font=\scriptsize},
+  t/.style={c,fill=black,text=white}]
+\foreach \g [count=\j] in {27/05,04/06,05/06,12/06} \node[font=\scriptsize\bfseries] at (1.35*\j,0.62) {\g};
+\foreach \i in {1,...,4}{
+  \node[font=\scriptsize,anchor=east] at (0.6,-0.72*\i+0.72) {giro \i};
+  \foreach \j in {1,...,4}{
+    \ifnum\i=\j \node[t] at (1.35*\j,-0.72*\i+0.72) {prova};
+    \else \node[c] at (1.35*\j,-0.72*\i+0.72) {impara};\fi}}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}\small
+\item finestre dello stesso volo sono quasi uguali: con parti a caso finiscono sia in addestramento sia in prova
+\item qui il modello giudica solo \alert{una giornata che non ha mai visto}
+\item divisione passata all'app con \texttt{cvpartition}
+\end{itemize}
+\vskip4pt
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+modello migliore & finestre giuste \\
+\midrule
+5 parti a caso & \provv{97\%} \\
+una giornata fuori & \textbf{82,8\%} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\src{* provvisorio: da rifare nell'app con 5 parti a caso}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Modelli}
+\begin{frame}{Classification Learner}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+finestre giuste [\%] & 12 feat. & 6 feat. \\
+\midrule
+\textbf{Gaussian Naive Bayes} & \textbf{84,2} & \textbf{82,8} \\
+Kernel Naive Bayes     & 83,4 & 82,6 \\
+migliore rete neurale  & 69,0 & 78,9 \\
+Efficient Logistic Reg.\ & 75,0 & 78,3 \\
+RUSBoosted Trees       & 77,2 & 78,3 \\
+Bagged Trees           & 77,6 & 78,0 \\
+Efficient Linear SVM   & 73,8 & 77,3 \\
+\midrule
+sempre ``danneggiata'' & 68,7 & 68,7 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{itemize}\small
+\item tutti i modelli dell'app, con una giornata fuori
+\item \alert{ANOVA}, ricalcolata a ogni giro, tiene le prime 6 feature
+\item con 6 feature migliorano 30 modelli su 33
+\item il Naive Bayes resta il migliore in entrambi i casi
+\item scelta: \alert{Gaussian Naive Bayes, 6 feature}
+\end{itemize}
+\end{column}
+\end{columns}
+\src{results/classification\_learner/modelli\_6\_feature.csv}
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Risultato}
+\begin{frame}{Risultato}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+{\small\textbf{Finestre} (Classification Learner)}\\[6pt]
+\begin{tikzpicture}[q/.style={draw,line width=0.8pt,minimum width=2.1cm,minimum height=1.25cm,font=\small\bfseries}]
+\node[q,fill=black,text=white] at (0,0) {93,5\%};
+\node[q] at (2.1,0) {6,5\%};
+\node[q] at (0,-1.25) {22,1\%};
+\node[q,fill=black,text=white] at (2.1,-1.25) {77,9\%};
+\node[font=\scriptsize,anchor=east] at (-1.15,0) {sana};
+\node[font=\scriptsize,anchor=east] at (-1.15,-1.25) {danneggiata};
+\node[font=\scriptsize] at (0,-2.12) {sana};
+\node[font=\scriptsize] at (2.1,-2.12) {danneggiata};
+\node[font=\scriptsize] at (1.05,-2.5) {classe prevista};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+{\small\textbf{Voli} (a maggioranza delle finestre)}\\[6pt]
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & segnalati & voli \\
+\midrule
+sani      & \provv{1}  & 22 \\
+pala al 5\%  & \provv{16} & 26 \\
+pala al 10\% & \textbf{\provv{21}} & 21 \\
+\bottomrule
+\end{tabular}
+\vskip10pt
+\begin{itemize}\small
+\item il 10\% si riconosce sempre
+\item il 5\% solo in parte
+\end{itemize}
+\end{column}
+\end{columns}
+\notaprovv
+\end{frame}
+
+\begin{frame}{Dove sbaglia}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\small
+Voli al 5\% riconosciuti, per motore
+\vskip4pt
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+motore & 27/05 & 05/06 & 12/06 & totale \\
+\midrule
+M1 & \provv{0}/1 & \provv{2}/2 & --  & \provv{2}/3 \\
+M2 & \provv{1}/1 & \provv{2}/2 & \provv{1}/1 & \provv{4}/4 \\
+M3 & \provv{0}/1 & \provv{2}/2 & --  & \provv{2}/3 \\
+M4 & \provv{1}/1 & \provv{5}/5 & \provv{1}/1 & \provv{7}/7 \\
+M5 & \provv{1}/1 & --  & --  & \provv{1}/1 \\
+\textbf{M6} & \provv{0}/1 & \provv{0}/7 & --  & \textbf{\provv{0}/8} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}\small
+\item \alert{il 5\% su M6 non si vede mai}: le vibrazioni restano vicine a quelle dei voli sani
+\item 8 dei 10 voli mancati sono su M6
+\item il modello segnala ciò che è \alert{diverso dal normale}, anche se vibra di meno: è il caso dell'unico falso allarme
+\end{itemize}
+\end{column}
+\end{columns}
+\notaprovv
+\end{frame}
+
+% ------------------------------------------------------------
+\section{Limiti}
+\begin{frame}{Limiti e prossimi passi}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{tbox}{limiti}
+\begin{itemize}\small
+\item serve qualche volo sano a inizio giornata
+\item solo quattro giornate, e una con un solo volo sano
+\item il 5\% dipende da quale motore è danneggiato
+\item causa del salto dopo il 27/05 non nota
+\end{itemize}
+\end{tbox}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{tbox}{prossimi passi}
+\begin{itemize}\small
+\item correzioni dopo questa revisione
+\item codice più snello, a risultati uguali
+\item relazione tecnica
+\end{itemize}
+\end{tbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Domande}
+\begin{enumerate}\small
+\item La ``frequenza propria'' del modulo di acquisizione è la differenza tra 8370,5 e 7895,3 Hz?
+\item Che cosa è cambiato nel drone tra il 27/05 e il 04/06?
+\item È accettabile usare i voli sani della stessa giornata come riferimento?
+\item Che motori monta il drone, e con quanti poli? Il picco delle vibrazioni è 1,14 volte RPM/60
+\item I voli di prova, per esempio 13\_16\_19 del 12/06, erano a pale sane?
+\item Date di consegna della relazione e della presentazione finale?
+\end{enumerate}
+\src{picco/RPM: results/analisi\_dataset/7\_indicatori.csv}
+\end{frame}
+
+% ------------------------------------------------------------
+\appendix
+\section*{Riserva}
+\begin{frame}{Riserva: perché finestre da 3 s}
+\begin{columns}[c]
+\begin{column}{0.6\textwidth}
+\includegraphics[width=\linewidth]{crea_finestre/3_scelta_durata.png}
+\end{column}
+\begin{column}{0.38\textwidth}
+\begin{itemize}\small
+\item oltre 1--2 s la risoluzione non è più il limite: contano le variazioni dei giri
+\item 3 s mediano lo spettro e coprono il 90\% dell'hover (mediana)
+\item anche 2 s sarebbero difendibili
+\end{itemize}
+\end{column}
+\end{columns}
+\src{results/crea\_finestre/3\_durate.csv}
+\end{frame}
+
+\begin{frame}{Riserva: le sei energie 1x, volo per volo}
+\centering
+\includegraphics[width=0.98\textwidth,trim=28 488 0 0,clip]{estrai_feature/4_feature_per_volo.png}
+\src{mediane per volo, in ordine di tempo; linee verticali: cambio di giornata}
+\end{frame}
+
+\end{document}
